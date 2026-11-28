@@ -29,6 +29,7 @@ Manidip Debnath ([manidipdeb@oakland.edu](mailto:manidipdeb@oakland.edu)) | CSI 
 | [Reports](#reports) | [Reproduce](#reproduce) |
 | [Repository map](#repository-map) | [Limitations](#limitations) |
 | [Model card](docs/MODEL_CARD.md) | [FAQ](#faq) |
+| [Interactive explorer](docs/explorer.html) | [Q&A preparation](docs/QA_PREP.md) |
 
 ## Key results
 Test fold 10 (2,158 ECGs), macro AUROC. Deep models are the mean of 3 seeds; 95 % patient-bootstrap intervals are about +/-0.01.
@@ -87,15 +88,18 @@ Every choice (scaling, feature selection, hyperparameters, thresholds, calibrati
 </tr>
 </table>
 
+## Interactive explorer
+Open [`docs/explorer.html`](docs/explorer.html) in a browser (download the file, or clone the repo): pick 12, 6, 3, 2 or 1 lead and see the model comparison, the loss per diagnosis and the practical note. It needs no server and no dataset.
+
 ## Presentation
-40 slides that follow the course guidelines (title, goals, background, methodology, evaluation, limitations, future work, references, Q&A): [`docs/slides/Presentation_ECG_Lead_Efficiency.pptx`](docs/slides/Presentation_ECG_Lead_Efficiency.pptx) and [PDF](docs/slides/Presentation_ECG_Lead_Efficiency.pdf).
+Full deck (41 slides) and a 15-slide short version for a 10 to 12 minute slot. The full deck follows the course guidelines (title, goals, background, methodology, evaluation, limitations, future work, references, Q&A): [`docs/slides/Presentation_ECG_Lead_Efficiency.pptx`](docs/slides/Presentation_ECG_Lead_Efficiency.pptx) and [PDF](docs/slides/Presentation_ECG_Lead_Efficiency.pdf); short version: [PPTX](docs/slides/Presentation_ECG_Lead_Efficiency_SHORT.pptx), [PDF](docs/slides/Presentation_ECG_Lead_Efficiency_SHORT.pdf). Talk preparation: [Q&A notes](docs/QA_PREP.md).
 
 <table>
 <tr>
-<td><img src="assets/slide_1.png"></td><td><img src="assets/slide_10.png"></td><td><img src="assets/slide_18.png"></td>
+<td><img src="assets/slide_1.png"></td><td><img src="assets/slide_2.png"></td><td><img src="assets/slide_12.png"></td>
 </tr>
 <tr>
-<td><img src="assets/slide_20.png"></td><td><img src="assets/slide_26.png"></td><td><img src="assets/slide_27.png"></td>
+<td><img src="assets/slide_19.png"></td><td><img src="assets/slide_27.png"></td><td><img src="assets/slide_28.png"></td>
 </tr>
 </table>
 
@@ -163,9 +167,7 @@ Yes: <code>make figures</code> and <code>make test</code> need no data. The full
 ## Roadmap
 - [x] 12 / 6 / 3 / 2 / 1 lead comparison with bootstrap statistics
 - [x] Calibration, noise, per-class and single-lead analyses
-- [ ] External validation on other ECG collections
-- [ ] Real single-lead wearable data
-- [ ] One lead-dropout network for any lead subset
+- [ ] Best 3-lead subset search, lead-dropout network, external validation, wearable simulation (designs in [docs/ROADMAP.md](docs/ROADMAP.md), not yet run)
 
 ## Setup used
 Python 3.11.16, PyTorch 2.15, scikit-learn 1.9.1, XGBoost 3.2.0, wfdb 5.5.1, NumPy 2.4.6, pandas 3.1.1, SciPy 1.17.1, MLflow; test suite of 176,773 cases, 98.2 % branch coverage, 100 % mutation score.

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECG lead explorer: how many leads does a model need?</title>
+<style>
+:root{--gold:#887149;--gold2:#C9A24D;--ink:#111;--cream:#F6F1E7;--red:#B5483A;--green:#3E7C59}
+*{box-sizing:border-box}body{margin:0;font-family:Calibri,Segoe UI,Arial,sans-serif;background:#fff;color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:22px 28px}header h1{margin:0;font:700 26px Cambria,Georgia,serif}
+header p{margin:6px 0 0;color:var(--gold2);font-style:italic}
+main{max-width:980px;margin:0 auto;padding:24px 20px 50px}
+.pick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+button{cursor:pointer;border:2px solid var(--gold);background:#fff;color:var(--ink);padding:10px 18px;border-radius:8px;font:600 15px inherit}
+button[aria-pressed=true]{background:var(--ink);color:var(--gold2);border-color:var(--ink)}
+.sub{color:#6b6b6b;margin:2px 0 18px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px}
+.card{background:var(--cream);padding:14px 16px;border-radius:8px}.card b{display:block;font:700 30px Cambria,Georgia,serif;color:var(--gold)}
+.card span{font-size:13px}
+h2{font:700 18px Cambria,Georgia,serif;margin:24px 0 8px}
+.row{display:grid;grid-template-columns:150px 1fr 60px;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.bar{background:#eee;height:20px;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);transition:width .35s}
+.bar i.deep{background:var(--ink)}.bar i.bad{background:var(--red)}
+.note{background:var(--cream);border-left:5px solid var(--gold);padding:12px 14px;border-radius:4px;margin-top:18px}
+footer{color:#777;font-size:12px;margin-top:30px}
+</style></head><body>
+<header><h1>ECG lead explorer</h1><p>How many leads does a machine learning model need? PTB-XL test fold, macro AUROC</p></header>
+<main>
+<div class="pick" id="pick" role="group" aria-label="Number of leads"></div>
+<p class="sub" id="desc"></p>
+<div class="cards" id="cards"></div>
+<h2>Model comparison (macro AUROC)</h2><div id="models"></div>
+<h2>Per diagnosis (ResNet1D AUROC)</h2><div id="classes"></div>
+<div class="note" id="note"></div>
+<footer>Data: <a href="../results/">results/</a>. Study: Manidip Debnath, CSI 5170/4170, Oakland University. Clinical leads stand in for wearable signals; not for clinical use.</footer>
+</main>
+<script>
+const LEADS=[12,6,3,2,1];
+const SETS={12:"Hospital ECG, all 12 leads",6:"Six limb leads (I, II, III, aVR, aVL, aVF): only 2 independent signals",3:"Leads I, II and chest lead V2",2:"Leads I and II (patch style)",1:"Lead II (watch style)"};
+const MODELS={"Logistic regression":[.871,.840,.845,.833,.786],"Random forest":[.885,.858,.867,.858,.810],"XGBoost":[.891,.859,.870,.859,.812],"MLP":[.891,.859,.872,.857,.807],"1D CNN":[.930,.899,.917,.900,.862],"ResNet1D":[.930,.898,.915,.898,.862]};
+const CLS={"NORM":[.950,.929,.942,.929,.906],"MI (infarction)":[.928,.884,.922,.887,.833],"STTC":[.940,.923,.935,.922,.882],"CD (conduction)":[.924,.894,.914,.895,.883],"HYP (hypertrophy)":[.911,.858,.861,.856,.805]};
+const NOTES={12:"Reference. Even with all leads hypertrophy is the hardest class (sensitivity 0.645).",6:"Surprisingly worse than 3 leads: III, aVR, aVL and aVF add nothing beyond I and II.",3:"Best trade-off: within 0.013 of 12 leads, and the chest lead V2 recovers infarction (0.922).",2:"Limb leads only: no chest-plane view, so infarction and hypertrophy suffer.",1:"Good for general screening (0.862) but a negative result must not rule out infarction or hypertrophy."};
+let cur=12;
+function bars(el,data,deepNames){const k=LEADS.indexOf(cur);const items=Object.entries(data).map(([n,v])=>[n,v[k]]);const lo=0.7;
+ el.innerHTML=items.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><i class="${deepNames&&deepNames.includes(n)?"deep":""}" style="width:${Math.max(0,(v-lo)/(1-lo))*100}%"></i></div><b>${v.toFixed(3)}</b></div>`).join("");}
+function render(){const k=LEADS.indexOf(cur);
+ document.getElementById("pick").innerHTML=LEADS.map(n=>`<button aria-pressed="${n===cur}" onclick="cur=${n};render()">${n} lead${n>1?"s":""}</button>`).join("");
+ document.getElementById("desc").textContent=SETS[cur];
+ const cnn=MODELS["1D CNN"],best12=cnn[0],v=cnn[k];
+ const feat=Math.max(...["Logistic regression","Random forest","XGBoost","MLP"].map(m=>MODELS[m][k]));
+ const worst=Object.entries(CLS).map(([n,a])=>[n,a[0]-a[k]]).sort((a,b)=>b[1]-a[1])[0];
+ document.getElementById("cards").innerHTML=`<div class="card"><b>${v.toFixed(3)}</b><span>1D CNN macro AUROC</span></div><div class="card"><b>${(best12-v>0?"-":"")+(best12-v).toFixed(3)}</b><span>vs 12 leads</span></div><div class="card"><b>+${(v-feat).toFixed(3)}</b><span>over best feature model</span></div><div class="card"><b>${worst[1].toFixed(3)}</b><span>most lost: ${worst[0]}</span></div>`;
+ bars(document.getElementById("models"),MODELS,["1D CNN","ResNet1D"]);bars(document.getElementById("classes"),CLS);
+ document.getElementById("note").textContent=NOTES[cur];}
+render();
+</script></body></html>
