@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.png" alt="Lead-Efficient ECG Classification on PTB-XL" width="100%"></p>
 
 <p align="center">
-  <img alt="CI" src="https://github.com/Manidip-Debnath/ecg-lead-efficiency-ptbxl/actions/workflows/ci.yml/badge.svg">
+  <img alt="CI" src="https://github.com/Manidip-Debnath/cEg-lead-efficiency-ptbxl/actions/workflows/ci.yml/badge.svg">
   <img alt="Python" src="https://img.shields.io/badge/python-3.11-887149?logo=python&logoColor=white">
   <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.15-111111?logo=pytorch">
   <img alt="Dataset" src="https://img.shields.io/badge/data-PTB--XL%201.0.3-C9A24D">
@@ -102,8 +102,8 @@ Every choice (scaling, feature selection, hyperparameters, thresholds, calibrati
 
 ## Reproduce
 ```bash
-git clone https://github.com/Manidip-Debnath/ecg-lead-efficiency-ptbxl.git
-cd ecg-lead-efficiency-ptbxl
+git clone https://github.com/Manidip-Debnath/cEg-lead-efficiency-ptbxl.git
+cd cEg-lead-efficiency-ptbxl
 pip install -r requirements.txt            # Python 3.11, CUDA GPU recommended
 ```
 1. **Get the data** (not stored here; see [`data/README.md`](data/README.md)): PTB-XL v1.0.3, https://physionet.org/content/ptb-xl/1.0.3/ (CC BY 4.0, DOI 10.13026/kfzx-aw45). Unzip so that `ptbxl_database.csv` is in `notebooks/data/`.
