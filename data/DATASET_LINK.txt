@@ -1,0 +1,8 @@
+PTB-XL, a large publicly available electrocardiography dataset, v1.0.3
+Link:    https://physionet.org/content/ptb-xl/1.0.3/
+DOI:     10.13026/kfzx-aw45
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Download: "Download the ZIP file" on the page above, or
+          wget -r -N -c -np https://physionet.org/files/ptb-xl/1.0.3/
+Citation: Wagner, P., Strodthoff, N., Bousseljot, R.-D., Kreiseler, D., Lunze, F.I., Samek, W., Schaeffter, T. (2020)
+          PTB-XL, a large publicly available electrocardiography dataset. Scientific Data 7, 154.

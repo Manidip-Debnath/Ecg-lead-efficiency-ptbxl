@@ -1,0 +1,1032 @@
+===== cell 2 =====
+        package       version
+0        python       3.11.16
+1         numpy         2.4.6
+2        pandas         3.1.1
+3         scipy        1.17.1
+4  scikit-learn         1.9.1
+5       xgboost         3.2.0
+6          wfdb         5.5.1
+7         torch  2.15.0+cu132
+8    matplotlib        3.11.2CPU cores: 20   deep-learning device: cuda   platform: Linux-7.0.0-42-generic-x86_64-with-glibc2.39
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition | 102 GB | compute capability 12.0 | torch 2.15.0+cu132 | CUDA 13.2
+GPU self-test: OK
+
+
+===== cell 3 =====
+                 value
+SEED                42
+DATA_DIR          data
+AUTO_DOWNLOAD     True
+FORCE_SYNTHETIC  False
+SYNTH_N           2200
+MAX_RECORDS       None
+NORM_CONFLICT     keep
+RESNET_SEEDS         3
+LOG_MLFLOW        True
+RUN_EXTENSIONS    True
+PROFILE           AUTO
+N_JOBS              20
+TEST_SCALE         1.0
+CORR_THRESH       0.95
+VIF_THRESH        10.0
+UNDERFIT_AUC       0.8
+GAP_TOL           0.05
+
+===== cell 5 =====
+Overwriting ecglib.py
+
+
+===== cell 6 =====
+Overwriting ecg_tests.py
+
+
+===== cell 7 =====
+ecglib e1e9eb2a: 82 public functions, 1236 lines
+ecg_tests: 28 black-box groups, 941 lines
+Lead sets: {12: ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'], 6: ['I', 'II', 'III', 'aVR', 'aVL', 'aVF'], 3: ['I', 'II', 'V2'], 2: ['I', 'II'], 1: ['II']}
+
+
+===== cell 9 =====
+  labels vs oracle (records)           30000 cases  0 failed    0.8s
+  limb-lead identities and signal rank   10500 cases  0 failed    0.4s
+  calibration + balanced accuracy/MCC    9000 cases  0 failed    8.7s
+  weighted AUROC vs sklearn oracle      4000 cases  0 failed    7.8s
+  greedy validation-weighted ensemble    4200 cases  0 failed   76.3s
+  Platt recalibration + entropy         2100 cases  0 failed    1.8s
+  training-convergence check            4000 cases  0 failed    0.0s
+  conformal prediction coverage          121 cases  0 failed    0.1s
+  decision-curve / sens@spec            2401 cases  0 failed    0.1s
+  robustness perturbations              1201 cases  0 failed    0.3s
+  lead reconstruction                    300 cases  0 failed    0.1s
+  Shapley / subset selection            1751 cases  0 failed    0.1s
+  saturating curve                       402 cases  0 failed    2.1s
+  single-model bootstrap CI               60 cases  0 failed    0.3s
+  soft labels + MI territories            48 cases  0 failed   16.2s
+  lead selection                       12007 cases  0 failed    0.1s
+  lead selection errors                 1000 cases  0 failed    0.0s
+  band-pass filter properties          20000 cases  0 failed   16.9s
+  AUROC vs oracle + invariances        16000 cases  0 failed   71.7s
+  Holm correction                      24000 cases  0 failed    0.2s
+  fit-status rules                      4000 cases  0 failed    0.0s
+  one-SE rule for k                     9000 cases  0 failed    0.1s
+  multi-label metrics                   2700 cases  0 failed   25.3s
+  z-score (train-only stats)            9000 cases  0 failed    0.9s
+  redundancy filters (corr, VIF)        1500 cases  0 failed    1.1s
+  patient bootstrap                      120 cases  0 failed    0.3s
+  R-peak detector                       3000 cases  0 failed    0.4s
+  feature invariances                    900 cases  0 failed    3.9s
+
+                                    test  cases  failures  seconds
+0             labels vs oracle (records)  30000         0      0.8
+1   limb-lead identities and signal rank  10500         0      0.4
+2    calibration + balanced accuracy/MCC   9000         0      8.7
+3       weighted AUROC vs sklearn oracle   4000         0      7.8
+4    greedy validation-weighted ensemble   4200         0     76.3
+5          Platt recalibration + entropy   2100         0      1.8
+6             training-convergence check   4000         0      0.0
+7          conformal prediction coverage    121         0      0.1
+8             decision-curve / sens@spec   2401         0      0.1
+9               robustness perturbations   1201         0      0.3
+10                   lead reconstruction    300         0      0.1
+11            Shapley / subset selection   1751         0      0.1
+12                      saturating curve    402         0      2.1
+13             single-model bootstrap CI     60         0      0.3
+14          soft labels + MI territories     48         0     16.2
+15                        lead selection  12007         0      0.1
+16                 lead selection errors   1000         0      0.0
+17           band-pass filter properties  20000         0     16.9
+18         AUROC vs oracle + invariances  16000         0     71.7
+19                       Holm correction  24000         0      0.2
+20                      fit-status rules   4000         0      0.0
+21                     one-SE rule for k   9000         0      0.1
+22                   multi-label metrics   2700         0     25.3
+23            z-score (train-only stats)   9000         0      0.9
+24        redundancy filters (corr, VIF)   1500         0      1.1
+25                     patient bootstrap    120         0      0.3
+26                       R-peak detector   3000         0      0.4
+27                   feature invariances    900         0      3.9BLACK-BOX TOTAL: 173,311 cases | failures: 0 | 236s
+
+
+===== cell 10 =====
+WHITE-BOX cases: 2,521 | failures: 0 | 15s
+Branch+line coverage of ecglib.py: 98.2%  (853 statements, torch code included: True)
+Lines not executed by any test: [40, 41, 506, 507, 833, 880, 887, 1030, 1031]
+Name        Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------
+ecglib.py     853      9    192     10    98%   40-41, 273->282, 479->488, 506-507, 744->746, 833, 852->857, 880, 887, 888->890, 1030-1031, 1130->1126
+-------------------------------------------------------
+TOTAL         853      9    192     10    98%
+
+
+
+===== cell 11 =====
+  pipeline end-to-end (5 lead sets) + determinism    28 cases  0 failed    6.2s
+  leakage tests + shuffled-label canary              7 cases  0 failed    8.4s
+  features depend only on available leads          100 cases  0 failed    0.4s
+  metrics flow and sanity vs prior baseline          3 cases  0 failed    2.4s
+
+                                              test  cases  failures  seconds
+0  pipeline end-to-end (5 lead sets) + determinism     28         0      6.2
+1            leakage tests + shuffled-label canary      7         0      8.4
+2          features depend only on available leads    100         0      0.4
+3        metrics flow and sanity vs prior baseline      3         0      2.4INTEGRATION TOTAL: 138 cases | failures: 0 | 23s
+
+
+===== cell 12 =====
+  select_leads returns leads in reverse order      -> KILLED (47 failing checks)
+  fit_zscore forgets to scale by std               -> KILLED (20 failing checks)
+  label map ignores the HYP superclass             -> KILLED (291 failing checks)
+  Holm without monotone step-up                    -> KILLED (237 failing checks)
+  hamming loss computed wrongly                    -> KILLED (25 failing checks)
+  band-pass is forward-only (phase shift)          -> KILLED (20 failing checks)
+  one-SE rule replaced by arg-max                  -> KILLED (36 failing checks)
+  fit status never reports UNDERFIT                -> KILLED (67 failing checks)
+  macro AUROC uses max instead of mean             -> KILLED (40 failing checks)
+  redundancy filter keeps everything               -> KILLED (10 failing checks)
+
+                                  injected bug  failed checks  detected
+0  select_leads returns leads in reverse order             47      True
+1           fit_zscore forgets to scale by std             20      True
+2         label map ignores the HYP superclass            291      True
+3                Holm without monotone step-up            237      True
+4                hamming loss computed wrongly             25      True
+5      band-pass is forward-only (phase shift)             20      True
+6              one-SE rule replaced by arg-max             36      True
+7            fit status never reports UNDERFIT             67      True
+8         macro AUROC uses max instead of mean             40      True
+9           redundancy filter keeps everything             10      TrueMUTATION SCORE: 10/10 injected bugs caught (100%) | failures on the unmodified code: 0
+
+
+===== cell 13 =====
+                               suite   cases  failures
+0          black-box (specification)  173311         0
+1  white-box (branch coverage 98.2%)    2521         0
+2       integration + leakage probes     138         0
+3        mutation (10 bugs injected)     803         0TOTAL TEST CASES EXECUTED: 176,773   FAILURES: 0
+RESULT: all tests passed
+
+
+===== cell 15 =====
+DATA MODE: REAL PTB-XL found at /home/manidipdeb/data/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3
+
+
+===== cell 16 =====
+records labelled NORM and also a disease class: 445 of 21,388 (2.1%) | policy = keep
+records in file: 21,799 | with a diagnostic superclass: 21,388 | dropped: 411
+loaded signals from cache cache/ptbxl_100hz_21388.npy
+signals: (21388, 1000, 12) float32 (1.03 GB) | labels: (21388, 5) | 0s
+split sizes  train (folds 1-8): 17,084   validation (fold 9): 2,146   test (fold 10): 2,158
+
+
+===== cell 18 =====
+      records  prevalence
+NORM     9514       0.445
+MI       5469       0.256
+STTC     5235       0.245
+CD       4898       0.229
+HYP      2649       0.124Class prevalence per fold (rows = fold):
+     NORM     MI   STTC     CD    HYP
+1   0.439  0.257  0.246  0.225  0.123
+2   0.452  0.252  0.245  0.227  0.123
+3   0.461  0.246  0.240  0.227  0.123
+4   0.435  0.259  0.247  0.232  0.123
+5   0.440  0.264  0.249  0.232  0.124
+6   0.437  0.264  0.248  0.232  0.127
+7   0.455  0.258  0.244  0.224  0.124
+8   0.438  0.253  0.241  0.231  0.126
+9   0.445  0.252  0.246  0.231  0.125
+10  0.446  0.255  0.241  0.230  0.121<Figure size 1350x324 with 3 Axes>Label cardinality: 1.30 labels/record | co-occurrence matrix (records with both labels):
+      NORM    MI  STTC    CD   HYP
+NORM  9514     1    33   415     5
+MI       1  5469  1339  1794   818
+STTC    33  1339  5235  1066  1509
+CD     415  1794  1066  4898   787
+HYP      5   818  1509   787  2649
+
+===== cell 19 =====
+<Figure size 1170x900 with 5 Axes>example record index per class: {'NORM': 0, 'MI': 7, 'STTC': 18, 'CD': 27, 'HYP': 25}
+
+
+===== cell 21 =====
+Signal audit: {"n_records": 21388, "n_nan": 0, "n_inf": 0, "flat_leads": 1, "records_with_flat_lead": 1, "records_extreme_amplitude": 23, "duplicate_records": 0}
+Split audit : {"patients_in_multiple_folds": 0, "max_prevalence_gap_across_folds": 0.02571895718574524, "label_cardinality": 1.298157811164856, "min_positives_per_class": 2649}
+limb-lead identity residual (III, aVR, aVL, aVF vs I, II): 4.13e-03 | independent signals per lead set: {12: 8, 6: 2, 3: 3, 2: 2, 1: 1}
+      area                                            finding severity                                             action
+0  signals       1 records contain a flat (disconnected) lead  WARNING  kept; features are robust to flat leads (imput...
+1  signals                            23 records exceed 10 mV  WARNING  kept; band-pass and standardisation limit the ...
+2     data               class imbalance (rarest class 12.4%)     INFO  weighted loss, AUROC/AUPRC and per-class F1 re...
+3   design  the 6 limb leads carry only 2 independent sign...     INFO  interpret 6 vs 2 lead differences as re-parame...records per fold: {1: 2139, 2: 2138, 3: 2150, 4: 2130, 5: 2135, 6: 2129, 7: 2134, 8: 2129, 9: 2146, 10: 2158}
+
+
+===== cell 23 =====
+filtered signals: (21388, 1000, 12) float32 | finite: True | 4.2s
+training-fold standardisation constants (per lead):
+           I      II     III     aVR     aVL     aVF      V1      V2      V3      V4      V5      V6
+mean -0.0001 -0.0001  0.0000  0.0001 -0.0000 -0.0000  0.0001 -0.0000 -0.0000 -0.0001 -0.0001 -0.0002
+std   0.1472  0.1459  0.1384  0.1291  0.1229  0.1216  0.2071  0.3208  0.3095  0.2770  0.2444  0.1963check: standardised train mean -0.0006 (should be about 0), std 0.973 (about 1)
+<Figure size 1260x288 with 2 Axes>
+
+===== cell 24 =====
+     lead set                                              leads  input shape  channels from filtered data  independent signals
+0  12 lead(s)  I, II, III, aVR, aVL, aVF, V1, V2, V3, V4, V5, V6  (1000 x 12)                           12                    8
+1   6 lead(s)                          I, II, III, aVR, aVL, aVF   (1000 x 6)                            6                    2
+2   3 lead(s)                                          I, II, V2   (1000 x 3)                            3                    3
+3   2 lead(s)                                              I, II   (1000 x 2)                            2                    2
+4   1 lead(s)                                                 II   (1000 x 1)                            1                    1lead selection verified for all five lead sets
+NOTE: the 6-lead set has only 2 independent signals (III, aVR, aVL, aVF are exact combinations of I and II), so 6 vs 2 leads differ in representation, not in information.
+
+
+===== cell 26 =====
+loaded features from cache cache/features_real_21388_e1e9eb2a.pkl
+feature table: 21,388 records x 186 features | 0s
+features per lead: 15 | global features: 6
+        I__r_amp  I__s_amp  I__st_level  I__t_amp  I__qrs_area  global__hr  global__sdnn  global__rmssd  global__rr_range  global__n_beats  global__qrs_width
+ecg_id                                                                                                                                                       
+1          0.563    -0.046       -0.032     0.140        1.579      63.898        18.138         24.944              60.0             11.0               30.0
+2          0.540    -0.251       -0.013     0.379        1.768      46.980        71.056         85.245             210.0              8.0               30.0
+3          0.747    -0.029       -0.012     0.232        1.827      63.559        21.541         19.720              70.0             11.0               30.0
+4          0.321    -0.499       -0.022     0.305        2.440      75.078        41.725         37.659             160.0             13.0               50.0
+
+===== cell 27 =====
+Feature audit: {"n_features": 186, "nan_cells": 454, "inf_cells": 0, "constant_features": 0, "features_with_over_5pct_nan": 0}
+features with missing values (top 5):
+                   missing fraction
+global__hr                   0.0052
+global__sdnn                 0.0052
+global__rmssd                0.0052
+global__rr_range             0.0052
+global__qrs_width            0.0005after imputation with training medians: NaN cells = 0
+<Figure size 1350x288 with 3 Axes>
+
+===== cell 28 =====
+<Figure size 1260x288 with 2 Axes>heart rate from detected peaks: 64 bpm | feature table says: 64 bpm
+
+
+===== cell 30 =====
+  12 leads done (10s)
+   6 leads done (13s)
+   3 leads done (15s)
+   2 leads done (16s)
+   1 leads done (17s)
+       all features  after variance  after redundancy (|rho|<=0.95)  after VIF<=10
+leads                                                                             
+12              186             186                             183             98
+6                96              96                              93             43
+3                51              51                              49             39
+2                36              36                              34             27
+1                21              21                              19             15redundant / collinear features removed in total: 168
+
+
+===== cell 31 =====
+<Figure size 1260x450 with 2 Axes>most informative leads: ['V6', 'V5', 'V1', 'aVR']
+
+
+===== cell 32 =====
+<Figure size 1350x567 with 3 Axes>3 features removed as redundant (12 leads). Strongest pairs:
+  dropped feature      kept partner  |Spearman|
+0      aVR__s_amp        aVR__r_amp       0.995
+1    global__sdnn  global__rr_range       0.989
+2      global__hr   global__n_beats       0.973
+
+===== cell 33 =====
+VIF before pruning: max 599994.0, features above 10: 153
+VIF after pruning : max 9.8, features above 10: 0
+               VIF before
+III__r_amp       599994.0
+II__r_amp        563407.6
+II__st_level     383203.0
+III__st_level    374747.4
+aVR__r_amp       318482.6
+aVL__r_amp       272295.8
+I__st_level      260489.5
+aVF__r_amp       179513.3removed by VIF (feature, VIF at removal): [('III__r_amp', 599994.0), ('II__r_amp', 541553.8), ('II__st_level', 383009.2), ('III__st_level', 328219.2), ('I__st_level', 155613.0), ('I__mean', 100750.8), ('II__mean', 49932.9), ('III__mean', 29373.4)] ...
+<Figure size 720x270 with 1 Axes>
+
+===== cell 34 =====
+  12 leads: best k by one-SE rule = 98 of 98 candidates (CV macro AUROC 0.885)  [25s]
+   6 leads: best k by one-SE rule = 43 of 43 candidates (CV macro AUROC 0.850)  [32s]
+   3 leads: best k by one-SE rule = 39 of 39 candidates (CV macro AUROC 0.858)  [34s]
+   2 leads: best k by one-SE rule = 27 of 27 candidates (CV macro AUROC 0.846)  [35s]
+   1 leads: best k by one-SE rule = 15 of 15 candidates (CV macro AUROC 0.805)  [36s]
+<Figure size 1620x288 with 5 Axes>
+
+===== cell 35 =====
+       selected k  max |Spearman|  max VIF  duplicates  only available leads
+leads                                                                       
+12             98           0.938     9.77           0                  True
+6              43           0.938     9.84           0                  True
+3              39           0.918     9.24           0                  True
+2              27           0.918     7.97           0                  True
+1              15           0.864     7.18           0                  TrueVERIFIED: no redundant or collinear features, no duplicates, no features from unavailable leads
+
+Best features for the 12-lead model (ranked):
+                  relevance
+V6__t_amp             0.729
+I__t_amp              0.696
+V4__r_amp             0.476
+V6__st_level          0.449
+V4__t_amp             0.431
+V1__bp_high           0.420
+V5__st_level          0.404
+V5__max               0.389
+V6__max               0.381
+V6__spec_entropy      0.366
+I__bp_high            0.362
+V5__qrs_area          0.346Best features for the 1-lead (lead II) model:
+                   relevance
+II__t_amp              0.697
+II__skew               0.448
+II__min                0.371
+II__bp_high            0.370
+II__qrs_area           0.360
+global__qrs_width      0.346
+II__s_amp              0.331
+II__std                0.321
+
+===== cell 37 =====
+run profile: FULL | device: cuda | {'cnn_epochs': 40, 'res_epochs': 40, 'cnn_seeds': [0, 1, 2], 'res_seeds': [0, 1, 2], 'cnn_leads': [12, 6, 3, 2, 1], 'res_leads': [12, 6, 3, 2, 1], 'batch': 128, 'deep_widths': (32, 64, 128, 128), 'n_boot': 2000, 'tune_iter': {'rf': 10, 'xgb': 16, 'mlp': 8}, 'lc_fracs': [0.15, 0.3, 0.5, 0.75, 1.0]}
+training defaults: {'batch': 128, 'amp': True, 'gpu_resident': True}
+                     model                                       role              input
+0            Prior (floor)                floor: AUROC must be > this                  -
+1            LogReg (BASE)    BASE model (interpretable, regularised)  selected features
+2             RandomForest                               bagged trees  selected features
+3                  XGBoost                              boosted trees  selected features
+4                      MLP               small neural net on features  selected features
+5             CNN1D (deep)               learns from the raw waveform      raw 1D signal
+6          ResNet1D (deep)       residual network on the raw waveform      raw 1D signal
+7  Ensemble (val-weighted)  validation-weighted average of the models      probabilities
+
+===== cell 38 =====
+
+LogReg (BASE): 8 configurations in 58s | selected: CV AUROC 0.8850 +/- 0.0029, train-CV gap 0.007 (penalised above 0.03)
+      C  cv_auroc  cv_std  train_auroc     gap  select_score
+0  0.05    0.8850  0.0029       0.8924  0.0074        0.8850
+1  0.10    0.8849  0.0029       0.8925  0.0077        0.8849
+2  0.50    0.8847  0.0029       0.8927  0.0080        0.8847
+RandomForest: 10 configurations in 72s | selected: CV AUROC 0.8975 +/- 0.0024, train-CV gap 0.001 (penalised above 0.03)
+   n_estimators  min_samples_leaf  max_depth  cv_auroc  cv_std  train_auroc     gap  select_score
+0           400                 3         18    0.8975  0.0024       0.8980  0.0005        0.8975
+1           200                 3         18    0.8964  0.0023       0.8953 -0.0011        0.8964
+2           400                10         18    0.8931  0.0026       0.8933  0.0002        0.8931
+XGBoost: 16 configurations in 181s | selected: CV AUROC 0.9053 +/- 0.0031, train-CV gap 0.031 (penalised above 0.03)
+   reg_lambda  n_estimators  min_child_weight  max_depth  learning_rate  cv_auroc  cv_std  train_auroc     gap  select_score
+0        50.0           100                10          4           0.10    0.9053  0.0031       0.9361  0.0308        0.9044
+1        50.0           300                 3          2           0.10    0.9041  0.0033       0.9295  0.0253        0.9041
+2        50.0           300                30          4           0.05    0.9082  0.0030       0.9422  0.0341        0.9041
+MLP: 8 configurations in 46s | selected: CV AUROC 0.9031 +/- 0.0019, train-CV gap 0.021 (penalised above 0.03)
+      hidden  alpha  cv_auroc  cv_std  train_auroc     gap  select_score
+0      (64,)  1.000    0.9031  0.0019       0.9241  0.0210        0.9031
+1  (128, 64)  1.000    0.9056  0.0016       0.9415  0.0358        0.8998
+2      (64,)  0.001    0.8997  0.0024       0.9286  0.0288        0.8997
+
+===== cell 39 =====
+<Figure size 1440x342 with 3 Axes>           model  train AUROC  val AUROC     gap  val gain from last 25% of data status
+0  LogReg (BASE)       0.8925     0.8822  0.0103                          0.0004     OK
+1   RandomForest       0.8999     0.8986  0.0013                          0.0007     OK
+2        XGBoost       0.9322     0.9048  0.0275                          0.0023     OKReading the curves: a large, persistent gap = overfitting (more data / more regularisation helps); two low, converged curves = underfitting (more capacity helps).
+
+
+===== cell 40 =====
+                                             setting  train AUROC  val AUROC     gap   status
+0                        LogReg, C=1e-5 (too simple)       0.8422     0.8422  0.0000       OK
+1                                       LogReg tuned       0.8957     0.8822  0.0135       OK
+2  XGBoost depth 12, 500 trees, lr 0.4, lambda 0 ...       1.0000     0.8956  0.1044  OVERFIT
+3                                      XGBoost tuned       0.9335     0.9044  0.0290       OK<Figure size 810x288 with 1 Axes>The tuned models should be 'OK' or 'LIMITED BY INPUT'; the deliberately bad ones are flagged.
+
+
+===== cell 42 =====
+       ResNet1D parameters  CNN1D parameters
+leads                                       
+12                 1025733            190405
+6                  1022853            189061
+3                  1021413            188389
+2                  1020933            188165
+1                  1020453            187941ResNet1D widths: (32, 64, 128, 128) | loss: weighted BCE | AdamW + one-cycle LR | early stopping on validation macro AUROC (patience 6) | augmentation: scale, noise, shift
+forward-pass check, output shape: (2, 5)
+
+
+===== cell 43 =====
+Training ResNet1D on 12 leads (verbose):
+   (loaded checkpoint ResNet1D_12_s0_0db486aeb0.pkl)
+<Figure size 1080x288 with 2 Axes>best epoch 22 | train AUROC 0.9633 | validation AUROC 0.9290 | gap +0.0342 | 31s | 1,025,733 parameters
+early stopping on the validation fold limits overfitting; the gap above is the overfitting check.
+
+
+===== cell 45 =====
+       model     lr  p_drop     wd  val_auroc  train_auroc  best_epoch  seconds
+0      CNN1D  0.001     0.2  0.001     0.9284       0.9678          22        9
+1      CNN1D  0.001     0.3  0.010     0.9303       0.9705          25       11
+2      CNN1D  0.002     0.2  0.001     0.9294       0.9620          18        8
+3      CNN1D  0.002     0.3  0.010     0.9294       0.9571          16        8
+4      CNN1D  0.004     0.2  0.001     0.9297       0.9591          16        8
+5      CNN1D  0.004     0.3  0.010     0.9296       0.9577          16        8
+6   ResNet1D  0.001     0.2  0.010     0.9290       0.9633          22       31
+7   ResNet1D  0.001     0.2  0.001     0.9245       0.9572          17       16
+8   ResNet1D  0.001     0.3  0.010     0.9262       0.9522          16       15
+9   ResNet1D  0.002     0.2  0.001     0.9268       0.9529          16       15
+10  ResNet1D  0.002     0.3  0.010     0.9262       0.9510          16       15
+11  ResNet1D  0.004     0.2  0.001     0.9285       0.9517          16       16
+12  ResNet1D  0.004     0.3  0.010     0.9290       0.9643          25       20selected deep hyperparameters (by validation AUROC, reused for all lead sets and seeds): {'CNN1D': {'lr': 0.001, 'p_drop': 0.3, 'wd': 0.01}, 'ResNet1D': {'lr': 0.001, 'p_drop': 0.2, 'wd': 0.01}}
+note: the test fold has not been used for any of these choices.
+
+
+===== cell 47 =====
+12 leads | feature models done in   11s | Prior 0.500 | LogReg 0.882 | RandomForest 0.899 | XGBoost 0.904 | MLP 0.904
+ 6 leads | feature models done in   10s | Prior 0.500 | LogReg 0.850 | RandomForest 0.869 | XGBoost 0.871 | MLP 0.869
+ 3 leads | feature models done in    8s | Prior 0.500 | LogReg 0.858 | RandomForest 0.877 | XGBoost 0.880 | MLP 0.881
+ 2 leads | feature models done in    7s | Prior 0.500 | LogReg 0.846 | RandomForest 0.867 | XGBoost 0.868 | MLP 0.867
+ 1 leads | feature models done in    5s | Prior 0.500 | LogReg 0.797 | RandomForest 0.823 | XGBoost 0.823 | MLP 0.817
+   (loaded checkpoint CNN1D_12_s1_cd9c6d69c8.pkl)
+   (loaded checkpoint CNN1D_12_s2_549023817e.pkl)
+12 leads | CNN1D (deep)       3 seed(s) in    0s | val AUROC 0.933 | best epochs [25, 25, 14]
+   (loaded checkpoint CNN1D_6_s0_91421faa7b.pkl)
+   (loaded checkpoint CNN1D_6_s1_a6c5cb5880.pkl)
+   (loaded checkpoint CNN1D_6_s2_3be2e1149c.pkl)
+ 6 leads | CNN1D (deep)       3 seed(s) in    0s | val AUROC 0.906 | best epochs [18, 24, 21]
+   (loaded checkpoint CNN1D_3_s0_02c037ff84.pkl)
+   (loaded checkpoint CNN1D_3_s1_b3544f525a.pkl)
+   (loaded checkpoint CNN1D_3_s2_c4c9f7cc66.pkl)
+ 3 leads | CNN1D (deep)       3 seed(s) in    0s | val AUROC 0.919 | best epochs [23, 24, 21]
+   (loaded checkpoint CNN1D_2_s0_9b4da6d9d1.pkl)
+   (loaded checkpoint CNN1D_2_s1_540e9eb775.pkl)
+   (loaded checkpoint CNN1D_2_s2_8e88e96c90.pkl)
+ 2 leads | CNN1D (deep)       3 seed(s) in    0s | val AUROC 0.905 | best epochs [20, 14, 21]
+   (loaded checkpoint CNN1D_1_s0_28d4c9e46f.pkl)
+   (loaded checkpoint CNN1D_1_s1_24912c6c31.pkl)
+   (loaded checkpoint CNN1D_1_s2_fac98d2d5c.pkl)
+ 1 leads | CNN1D (deep)       3 seed(s) in    0s | val AUROC 0.869 | best epochs [23, 23, 16]
+   (loaded checkpoint ResNet1D_12_s1_ebe53d9c70.pkl)
+   (loaded checkpoint ResNet1D_12_s2_2db83eae9e.pkl)
+12 leads | ResNet1D (deep)    3 seed(s) in    0s | val AUROC 0.935 | best epochs [22, 19, 21]
+   (loaded checkpoint ResNet1D_6_s0_c5c23cb833.pkl)
+   (loaded checkpoint ResNet1D_6_s1_13a58a473f.pkl)
+   (loaded checkpoint ResNet1D_6_s2_c156bea6b4.pkl)
+ 6 leads | ResNet1D (deep)    3 seed(s) in    0s | val AUROC 0.906 | best epochs [17, 26, 19]
+   (loaded checkpoint ResNet1D_3_s0_c263879389.pkl)
+   (loaded checkpoint ResNet1D_3_s1_b95273825a.pkl)
+   (loaded checkpoint ResNet1D_3_s2_da00d13c02.pkl)
+ 3 leads | ResNet1D (deep)    3 seed(s) in    0s | val AUROC 0.919 | best epochs [15, 16, 24]
+   (loaded checkpoint ResNet1D_2_s0_39173795e9.pkl)
+   (loaded checkpoint ResNet1D_2_s1_95f3f291af.pkl)
+   (loaded checkpoint ResNet1D_2_s2_137b6c6129.pkl)
+ 2 leads | ResNet1D (deep)    3 seed(s) in    0s | val AUROC 0.905 | best epochs [18, 26, 21]
+   (loaded checkpoint ResNet1D_1_s0_8d7b3f633f.pkl)
+   (loaded checkpoint ResNet1D_1_s1_85aa565bb3.pkl)
+   (loaded checkpoint ResNet1D_1_s2_2eb8732556.pkl)
+ 1 leads | ResNet1D (deep)    3 seed(s) in    0s | val AUROC 0.872 | best epochs [29, 23, 20]
+
+all 35 model/lead-set configurations done in 0.7 min
+
+
+===== cell 48 =====
+Validation macro AUROC (used for model selection and diagnostics):
+                     12      6       3       2       1 
+Prior (floor)    0.5000  0.5000  0.5000  0.5000  0.5000
+LogReg (BASE)    0.8822  0.8505  0.8577  0.8459  0.7969
+RandomForest     0.8992  0.8690  0.8769  0.8670  0.8226
+XGBoost          0.9044  0.8714  0.8798  0.8685  0.8228
+MLP              0.9035  0.8687  0.8807  0.8671  0.8172
+CNN1D (deep)     0.9333  0.9056  0.9192  0.9050  0.8691
+ResNet1D (deep)  0.9349  0.9061  0.9194  0.9051  0.8717Train macro AUROC:
+                     12      6       3       2       1 
+Prior (floor)    0.5000  0.5000  0.5000  0.5000  0.5000
+LogReg (BASE)    0.8957  0.8568  0.8642  0.8505  0.8047
+RandomForest     0.9025  0.8742  0.8829  0.8719  0.8248
+XGBoost          0.9335  0.8997  0.9096  0.8957  0.8527
+MLP              0.9259  0.8833  0.8954  0.8784  0.8272
+CNN1D (deep)     0.9648  0.9287  0.9503  0.9253  0.8924
+ResNet1D (deep)  0.9604  0.9289  0.9423  0.9325  0.9022FIT STATUS of every configuration (OK / OVERFIT / UNDERFIT / LIMITED BY INPUT):
+leads                  12        6         3         2         1 
+model                                                            
+Prior (floor)    UNDERFIT  UNDERFIT  UNDERFIT  UNDERFIT  UNDERFIT
+LogReg (BASE)          OK        OK        OK        OK        OK
+RandomForest           OK        OK        OK        OK        OK
+XGBoost                OK        OK        OK        OK        OK
+MLP                    OK        OK        OK        OK        OK
+CNN1D (deep)           OK        OK        OK        OK        OK
+ResNet1D (deep)        OK        OK        OK        OK        OKstatus counts: {'OK': 30}
+
+
+===== cell 49 =====
+TEST macro AUROC with 95% patient-bootstrap CI (2000 resamples, 17s):
+                                   12                    6                     3                     2                     1 
+Prior (floor)    0.500 [0.500, 0.500]  0.500 [0.500, 0.500]  0.500 [0.500, 0.500]  0.500 [0.500, 0.500]  0.500 [0.500, 0.500]
+LogReg (BASE)    0.871 [0.861, 0.881]  0.840 [0.828, 0.851]  0.845 [0.833, 0.856]  0.833 [0.820, 0.844]  0.786 [0.771, 0.799]
+RandomForest     0.885 [0.876, 0.894]  0.858 [0.847, 0.868]  0.867 [0.857, 0.878]  0.858 [0.847, 0.868]  0.810 [0.797, 0.822]
+XGBoost          0.891 [0.883, 0.900]  0.859 [0.848, 0.869]  0.870 [0.860, 0.880]  0.859 [0.848, 0.869]  0.812 [0.799, 0.825]
+MLP              0.891 [0.882, 0.900]  0.859 [0.847, 0.869]  0.872 [0.862, 0.882]  0.857 [0.846, 0.868]  0.807 [0.793, 0.819]
+CNN1D (deep)     0.930 [0.923, 0.937]  0.899 [0.890, 0.907]  0.917 [0.909, 0.924]  0.900 [0.891, 0.908]  0.862 [0.851, 0.872]
+ResNet1D (deep)  0.930 [0.923, 0.937]  0.898 [0.889, 0.906]  0.915 [0.907, 0.923]  0.898 [0.889, 0.906]  0.862 [0.851, 0.872]saved outputs_ecg_leads/results_lead_reduction.csv
+
+
+===== cell 50 =====
+             model  leads  seeds  mean test AUROC (single runs)  sd across seeds   best epochs  converged  seed-averaged test AUROC
+0     CNN1D (deep)     12      3                         0.9258           0.0010  [25, 25, 14]       True                    0.9301
+1     CNN1D (deep)      6      3                         0.8954           0.0015  [18, 24, 21]       True                    0.8990
+2     CNN1D (deep)      3      3                         0.9120           0.0002  [23, 24, 21]       True                    0.9170
+3     CNN1D (deep)      2      3                         0.8962           0.0014  [20, 14, 21]       True                    0.9000
+4     CNN1D (deep)      1      3                         0.8584           0.0006  [23, 23, 16]       True                    0.8616
+5  ResNet1D (deep)     12      3                         0.9236           0.0013  [22, 19, 21]       True                    0.9305
+6  ResNet1D (deep)      6      3                         0.8918           0.0031  [17, 26, 19]       True                    0.8975
+7  ResNet1D (deep)      3      3                         0.9083           0.0004  [15, 16, 24]       True                    0.9150
+8  ResNet1D (deep)      2      3                         0.8918           0.0008  [18, 26, 21]       True                    0.8979
+9  ResNet1D (deep)      1      3                         0.8567           0.0021  [29, 23, 20]       True                    0.8617largest seed-to-seed sd: 0.0031 AUROC -> differences smaller than about 0.006 between single deep runs are noise
+convergence check (validation AUROC gained < 0.003 over the last 3 epochs): 10 of 10 deep configurations converged
+<Figure size 1080x288 with 2 Axes>all deep configurations converged: validation AUROC is flat over the last epochs
+
+
+===== cell 51 =====
+<Figure size 1350x414 with 2 Axes>AUROC lost going from 12 to 1 lead: {'Prior (floor)': 0.0, 'CNN1D (deep)': 0.069, 'ResNet1D (deep)': 0.069, 'RandomForest': 0.076, 'XGBoost': 0.079, 'MLP': 0.085, 'LogReg (BASE)': 0.086}
+
+
+===== cell 52 =====
+      12 leads (ResNet1D)  6 leads (ResNet1D)  3 leads (ResNet1D)  2 leads (ResNet1D)  1 leads (ResNet1D)
+NORM                0.950               0.929               0.942               0.929               0.906
+MI                  0.928               0.884               0.922               0.887               0.833
+STTC                0.940               0.923               0.935               0.922               0.882
+CD                  0.924               0.894               0.914               0.895               0.883
+HYP                 0.911               0.858               0.861               0.856               0.805<Figure size 1260x324 with 3 Axes>most affected class: HYP (-0.106) | least affected: CD (-0.042)
+
+
+===== cell 53 =====
+Paired bootstrap against the BASE model (diff = model - BASE):
+    leads    model vs BASE  AUROC diff  95% CI low  95% CI high       p  p (Holm)  significant
+0      12     RandomForest      0.0141      0.0080       0.0204  0.0005    0.0125         True
+1      12          XGBoost      0.0202      0.0144       0.0263  0.0005    0.0125         True
+2      12              MLP      0.0201      0.0157       0.0247  0.0005    0.0125         True
+3      12     CNN1D (deep)      0.0589      0.0509       0.0674  0.0005    0.0125         True
+4      12  ResNet1D (deep)      0.0593      0.0512       0.0674  0.0005    0.0125         True
+5       6     RandomForest      0.0182      0.0122       0.0246  0.0005    0.0125         True
+6       6          XGBoost      0.0190      0.0134       0.0250  0.0005    0.0125         True
+7       6              MLP      0.0188      0.0143       0.0235  0.0005    0.0125         True
+8       6     CNN1D (deep)      0.0593      0.0516       0.0674  0.0005    0.0125         True
+9       6  ResNet1D (deep)      0.0578      0.0499       0.0660  0.0005    0.0125         True
+10      3     RandomForest      0.0220      0.0158       0.0291  0.0005    0.0125         True
+11      3          XGBoost      0.0245      0.0186       0.0309  0.0005    0.0125         True
+12      3              MLP      0.0269      0.0223       0.0317  0.0005    0.0125         True
+13      3     CNN1D (deep)      0.0717      0.0628       0.0812  0.0005    0.0125         True
+14      3  ResNet1D (deep)      0.0696      0.0610       0.0793  0.0005    0.0125         True
+15      2     RandomForest      0.0251      0.0184       0.0323  0.0005    0.0125         True
+16      2          XGBoost      0.0258      0.0195       0.0324  0.0005    0.0125         True
+17      2              MLP      0.0246      0.0200       0.0294  0.0005    0.0125         True
+18      2     CNN1D (deep)      0.0672      0.0589       0.0761  0.0005    0.0125         True
+19      2  ResNet1D (deep)      0.0651      0.0563       0.0740  0.0005    0.0125         True
+20      1     RandomForest      0.0241      0.0176       0.0312  0.0005    0.0125         True
+21      1          XGBoost      0.0264      0.0203       0.0329  0.0005    0.0125         True
+22      1              MLP      0.0208      0.0159       0.0261  0.0005    0.0125         True
+23      1     CNN1D (deep)      0.0759      0.0665       0.0862  0.0005    0.0125         True
+24      1  ResNet1D (deep)      0.0761      0.0657       0.0874  0.0005    0.0125         TrueBASE clearly above the prior floor at every lead set: {12: True, 6: True, 3: True, 2: True, 1: True}
+
+H1 (12 leads: best deep > best feature-based): ResNet1D (deep) vs XGBoost: diff +0.0391, 95% CI [+0.0328, +0.0455], p=0.001 -> SUPPORTED
+
+Deep-minus-feature AUROC gap per lead set (patient bootstrap):
+               deep best feature-based gap (deep - feature)    CI low   CI high
+12  ResNet1D (deep)            XGBoost              0.03901    0.0326    0.0457
+6   ResNet1D (deep)            XGBoost             0.038763  0.032472  0.045519
+3   ResNet1D (deep)                MLP             0.042772  0.035729  0.050061
+2   ResNet1D (deep)            XGBoost             0.039242   0.03293  0.046044
+1   ResNet1D (deep)            XGBoost             0.049533  0.040337  0.059033H2 (gap shrinks as leads are removed): gap +0.039 at 12 leads -> +0.050 at 1 lead(s): INCONCLUSIVE (intervals overlap)
+H2, paired test on the SAME patient resamples: change in the gap, gap(12) - gap(1) = -0.0106, 95% CI [-0.0200, -0.0010] -> REVERSED (gap grows) (a negative value means the deep models' lead grows as leads are removed)
+
+H3: per-class AUROC drop with 95% patient-bootstrap CI:
+      AUROC drop 12 -> 1 lead(s)  CI low  CI high
+NORM                      0.0437  0.0345   0.0539
+MI                        0.0951  0.0776   0.1142
+STTC                      0.0577  0.0442   0.0711
+CD                        0.0416  0.0283   0.0555
+HYP                       0.1061  0.0796   0.1322H3 (class sensitivity differs): MI drop - CD drop = +0.053, 95% CI [+0.031, +0.077] -> MI is clearly more affected than CD
+classes whose drops differ clearly (CI excludes 0): [('NORM', 'MI'), ('NORM', 'HYP'), ('MI', 'STTC'), ('MI', 'CD'), ('STTC', 'HYP'), ('CD', 'HYP')] -> H3 SUPPORTED
+
+
+===== cell 54 =====
+12-lead ResNet1D (deep): test macro AUROC 0.930 (95% CI 0.923-0.937) vs published benchmark about 0.93 (Strodthoff et al. 2021): shortfall -0.000
+PIPELINE SANITY CHECK: PASSED (within 0.03 of the benchmark; lead-reduction results can be trusted)
+
+
+===== cell 56 =====
+12 leads: weights {'ResNet1D': 1.0} | val 0.9349 vs best single 0.9349 | test 0.9305 vs 0.9305
+ 6 leads: weights {'ResNet1D': 1.0} | val 0.9061 vs best single 0.9061 | test 0.8975 vs 0.8975
+ 3 leads: weights {'ResNet1D': 0.5, 'CNN1D': 0.5} | val 0.9221 vs best single 0.9194 | test 0.9184 vs 0.9150
+ 2 leads: weights {'ResNet1D': 0.5, 'CNN1D': 0.5} | val 0.9075 vs best single 0.9051 | test 0.9013 vs 0.8979
+ 1 leads: weights {'ResNet1D': 1.0} | val 0.8717 vs best single 0.8717 | test 0.8617 vs 0.8617
+    leads                    which                    model  macro_auroc  label_accuracy  majority_baseline_accuracy  balanced_accuracy     mcc  \
+0      12     best single (by val)          ResNet1D (deep)       0.9305          0.8880                      0.7412             0.8326  0.6742   
+1      12  Ensemble (val-weighted)  Ensemble (val-weighted)       0.9305          0.8880                      0.7412             0.8326  0.6742   
+2      12                     BASE            LogReg (BASE)       0.8713          0.8372                      0.7412             0.7893  0.5634   
+3       6     best single (by val)          ResNet1D (deep)       0.8975          0.8572                      0.7412             0.7996  0.5940   
+4       6  Ensemble (val-weighted)  Ensemble (val-weighted)       0.8975          0.8572                      0.7412             0.7996  0.5940   
+5       6                     BASE            LogReg (BASE)       0.8398          0.8081                      0.7412             0.7585  0.4941   
+6       3     best single (by val)          ResNet1D (deep)       0.9150          0.8617                      0.7412             0.8234  0.6236   
+7       3  Ensemble (val-weighted)  Ensemble (val-weighted)       0.9184          0.8692                      0.7412             0.8262  0.6331   
+8       3                     BASE            LogReg (BASE)       0.8454          0.8067                      0.7412             0.7643  0.5010   
+9       2     best single (by val)          ResNet1D (deep)       0.8979          0.8447                      0.7412             0.8137  0.5937   
+10      2  Ensemble (val-weighted)  Ensemble (val-weighted)       0.9013          0.8598                      0.7412             0.8026  0.6012   
+11      2                     BASE            LogReg (BASE)       0.8329          0.7992                      0.7412             0.7592  0.4871   
+12      1     best single (by val)          ResNet1D (deep)       0.8617          0.8242                      0.7412             0.7690  0.5194   
+13      1  Ensemble (val-weighted)  Ensemble (val-weighted)       0.8617          0.8242                      0.7412             0.7690  0.5194   
+14      1                     BASE            LogReg (BASE)       0.7858          0.7690                      0.7412             0.7140  0.4068   
+
+    subset_accuracy  hamming_loss  macro_f1  sensitivity  specificity   brier  log_loss  
+0            0.6279        0.1120    0.7497       0.7471       0.9182  0.0936    0.3034  
+1            0.6279        0.1120    0.7497       0.7471       0.9182  0.0936    0.3034  
+2            0.4838        0.1628    0.6761       0.7219       0.8566  0.1340    0.4308  
+3            0.5445        0.1428    0.6914       0.7140       0.8852  0.1209    0.3770  
+4            0.5445        0.1428    0.6914       0.7140       0.8852  0.1209    0.3770  
+5            0.4328        0.1919    0.6231       0.6861       0.8309  0.1536    0.4783  
+6            0.5487        0.1383    0.7133       0.7656       0.8812  0.1099    0.3449  
+7            0.5704        0.1308    0.7219       0.7603       0.8920  0.1130    0.3546  
+8            0.4333        0.1933    0.6291       0.7028       0.8258  0.1502    0.4709  
+9            0.5046        0.1553    0.6927       0.7711       0.8562  0.1164    0.3665  
+10           0.5436        0.1402    0.6983       0.7190       0.8863  0.1162    0.3658  
+11           0.4180        0.2008    0.6206       0.7070       0.8115  0.1567    0.4871  
+12           0.4787        0.1758    0.6403       0.6899       0.8480  0.1364    0.4261  
+13           0.4787        0.1758    0.6403       0.6899       0.8480  0.1364    0.4261  
+14           0.3832        0.2310    0.5618       0.6355       0.7924  0.1787    0.5410  saved outputs_ecg_leads/final_metrics.csv
+
+
+===== cell 57 =====
+                         model  macro_auroc  balanced_accuracy    mcc  macro_f1  label_accuracy  majority_baseline_accuracy  subset_accuracy  \
+leads                                                                                                                                          
+12             ResNet1D (deep)        0.930              0.833  0.674     0.750           0.888                       0.741            0.628   
+6              ResNet1D (deep)        0.898              0.800  0.594     0.691           0.857                       0.741            0.544   
+3      Ensemble (val-weighted)        0.918              0.826  0.633     0.722           0.869                       0.741            0.570   
+2      Ensemble (val-weighted)        0.901              0.803  0.601     0.698           0.860                       0.741            0.544   
+1              ResNet1D (deep)        0.862              0.769  0.519     0.640           0.824                       0.741            0.479   
+
+       accuracy gain over trivial  
+leads                              
+12                          0.147  
+6                           0.116  
+3                           0.128  
+2                           0.119  
+1                           0.083  Reading guide: per-label accuracy must be compared with the trivial all-negative baseline; exact-match (subset) accuracy is a harsh multi-label metric and is low even for strong models.
+                test sensitivity                                       test precision                                      
+operating point       F1-optimal Youden (balanced) sensitivity >= 0.85     F1-optimal Youden (balanced) sensitivity >= 0.85
+class                                                                                                                      
+CD                         0.734             0.841               0.841          0.800             0.676               0.676
+HYP                        0.645             0.828               0.821          0.575             0.408               0.413
+MI                         0.664             0.876               0.869          0.809             0.633               0.644
+NORM                       0.935             0.936               0.879          0.814             0.810               0.848
+STTC                       0.758             0.875               0.852          0.795             0.656               0.693weakest class at the F1 threshold: HYP (precision 0.57, sensitivity 0.65); pick the operating point to suit the clinical use (screening: high sensitivity; confirmation: high precision)
+
+
+===== cell 58 =====
+<Figure size 1350x306 with 3 Axes>ensemble minus best single model (test AUROC): {12: 0.0, 6: 0.0, 3: 0.0035, 2: 0.0033, 1: 0.0}
+
+
+===== cell 60 =====
+<Figure size 1080x360 with 2 Axes>   leads  ECE (approx.)   Brier
+0     12         0.0707  0.0936
+1      1         0.1229  0.1364
+
+===== cell 61 =====
+            method  temperature (global)  ECE before  ECE after  Brier before  Brier after  AUROC before  AUROC after
+leads                                                                                                                
+12     per-class T                1.1851      0.0698     0.0718        0.0936       0.0926        0.9305       0.9305
+6      per-class T                1.1325      0.1078     0.1096        0.1209       0.1198        0.8975       0.8975
+3      per-class T                1.0533      0.1098     0.1113        0.1130       0.1125        0.9184       0.9184
+2      per-class T                0.9821      0.1062     0.1002        0.1162       0.1156        0.9013       0.9013
+1      per-class T                1.0238      0.1229     0.1201        0.1364       0.1361        0.8617       0.8617method (global vs per-class temperature) chosen on the validation fold
+temperature scaling changes only the probabilities, not the ranking: AUROC is unchanged (checked)
+ECE improved at 2 of 5 lead sets; mean ECE 0.103 -> 0.103 | residual ECE above 0.03 at: [12, 6, 3, 2, 1]
+<Figure size 432x360 with 1 Axes>
+
+===== cell 63 =====
+      methods (NORM,MI,STTC,CD,HYP)  ECE raw  ECE after temperature  ECE after recalibration  Brier raw  Brier recalibrated  AUROC raw  AUROC recalibrated
+leads                                                                                                                                                     
+12                        p,i,p,p,p   0.0698                 0.0718                   0.0077     0.0936              0.0797     0.9305              0.9302
+6                         p,p,p,p,p   0.1078                 0.1096                   0.0057     0.1209              0.0953     0.8975              0.8975
+3                         p,p,p,p,p   0.1098                 0.1113                   0.0072     0.1130              0.0859     0.9184              0.9184
+2                         p,p,p,p,p   0.1062                 0.1002                   0.0032     0.1162              0.0946     0.9013              0.9013
+1                         p,i,p,p,p   0.1229                 0.1201                   0.0090     0.1364              0.1108     0.8617              0.8616ECE: raw mean 0.103 -> after recalibration mean 0.007 (worst lead set 0.009); AUROC change at most 0.0002
+<Figure size 810x342 with 2 Axes>        CNN1D  ResNet1D  CNN-ResNet diff  CI low  CI high              verdict  blend AUROC  blend - best single  blend CI low  blend CI high
+leads                                                                                                                                        
+12     0.9301    0.9305          -0.0003 -0.0030   0.0024  no clear difference       0.9329               0.0024        0.0009         0.0039
+6      0.8990    0.8975           0.0015 -0.0010   0.0042  no clear difference       0.9002               0.0027        0.0013         0.0041
+3      0.9170    0.9150           0.0020 -0.0009   0.0050  no clear difference       0.9184               0.0035        0.0019         0.0050
+2      0.9000    0.8979           0.0022 -0.0007   0.0053  no clear difference       0.9013               0.0033        0.0018         0.0050
+1      0.8616    0.8617          -0.0001 -0.0037   0.0036  no clear difference       0.8640               0.0023        0.0005         0.0042Reading: where the verdict is 'no clear difference' the choice of 'best model' at that lead set is not meaningful; report CNN1D and ResNet1D as equivalent there.
+Equal-weight CNN1D+ResNet1D blend beats the best single model with a CI above 0 at 5 of 5 lead sets [12, 6, 3, 2, 1] (mean gain +0.0028).
+The blend rule (equal weights) was fixed in advance, but it was evaluated on the test fold after the validation-weighted ensemble found no gain, so report it as an exploratory, small improvement.
+
+
+===== cell 64 =====
+Per-class confusion counts, 12 leads, ensemble, validation-tuned thresholds [0.56 0.66 0.76 0.66 0.68]:
+       TP   FP   FN    TN  sensitivity  specificity  precision
+NORM  900  206   63   989        0.935        0.828      0.814
+MI    365   86  185  1522        0.664        0.947      0.809
+STTC  395  102  126  1535        0.758        0.938      0.795
+CD    364   91  132  1571        0.734        0.945      0.800
+HYP   169  125   93  1771        0.645        0.934      0.575<Figure size 630x270 with 1 Axes>
+
+===== cell 65 =====
+<Figure size 1170x756 with 4 Axes>highest-confidence mistakes: wrong-confidence scores [1. 1. 1. 1.] -> inspect these records for label noise or bad signal quality
+
+
+===== cell 66 =====
+                                                                                           report  validated_by_human  initial_autogenerated_report   age  \
+ecg_id                                                                                                                                                      
+4167    sinusrhythmus lagetyp normal intraventr. leitungsstoerung avf vorhofsueberbelastung li...                True                         False  66.0   
+11872                  sinusrytm avvikande qrs(t) fÖrlopp    inferior infarkt     sannolikt Äldre                True                         False  59.0   
+7895                                        sinusrhythmus lagetyp normal st.n. inferiorem infarkt                True                         False  61.0   
+20369   sinusrhythmus lagetyp normal mÄssige amplitudenkriterien f#r linkshypertrophie qrs(t) ...                True                         False  43.0   
+
+        sex  true labels  worst wrong-confidence  
+ecg_id                                            
+4167      1  NORM+CD+HYP                   0.999  
+11872     0       MI+HYP                   0.999  
+7895      0           MI                   0.998  
+20369     0          HYP                   0.997  fraction of records whose labels were validated by a human:
+                   validated
+train folds 1-8        0.678
+validation fold 9      1.000
+test fold 10           1.000
+
+===== cell 67 =====
+         subgroup     n  macro AUROC  CI low  CI high
+0           sex=0  1110        0.939   0.930    0.947
+1           sex=1  1048        0.921   0.909    0.931
+2    age_band=<40   310        0.933   0.909    0.955
+3  age_band=40-59   654        0.922   0.905    0.937
+4  age_band=60-74   708        0.925   0.913    0.936
+5    age_band=75+   454        0.903   0.885    0.919performance spread across subgroups: 0.036
+lowest: age_band=75+ (0.903, CI 0.885-0.919) | highest: sex=0 (0.939, CI 0.930-0.947) -> difference is statistically clear (intervals do not overlap)
+
+
+===== cell 69 =====
+64 lead subsets evaluated in 241s (logistic regression on all features of the chosen leads)
+Best subset for every size (chosen on VALIDATION, test reported):
+   k       leads  n_features  val_auc  test_auc
+0  1          II          21   0.7961    0.7875
+1  2       II+V6          36   0.8487    0.8349
+2  3     II+I+V5          51   0.8643    0.8484
+3  4  II+I+V2+V5          66   0.8749    0.8599Top 5 subsets of size 2 by validation AUROC:
+   leads  val_auc  test_auc
+7  II+V6   0.8487    0.8349
+6  II+V5   0.8481    0.8315
+1   II+I   0.8460    0.8339
+5  II+V4   0.8299    0.8186
+2  II+V1   0.8277    0.8211Top 5 subsets of size 3 by validation AUROC:
+       leads  val_auc  test_auc
+12   II+I+V5   0.8643    0.8484
+17  II+V1+V5   0.8638    0.8522
+21  II+V2+V5   0.8628    0.8458
+22  II+V2+V6   0.8628    0.8500
+25  II+V3+V6   0.8617    0.8474<Figure size 1260x342 with 2 Axes>best companion lead for II: V6 | best 3-lead set: II+I+V5 | fixed set used in the main study: II+I+V2
+
+
+===== cell 70 =====
+k       1      2         3           4
+class                                 
+CD     II  II+V1   II+I+V1  II+I+V2+V4
+HYP    II  II+V5  II+V1+V5  II+I+V1+V5
+MI     II  II+V3   II+I+V3  II+I+V3+V5
+NORM   II   II+I   II+I+V4  II+I+V4+V6
+STTC   II  II+V6  II+V3+V6  II+I+V3+V6<Figure size 630x306 with 2 Axes>most useful extra lead per class: {'NORM': 'I', 'MI': 'V3', 'STTC': 'V6', 'CD': 'V1', 'HYP': 'V5'}
+Clinical plausibility check: MI/STTC should gain from precordial leads (V1-V4 anterior, V5-V6 lateral); HYP from V5/V6 (R-wave voltage) and V1/V2 (S-wave voltage); CD (bundle branch block) from V1 and V6.
+
+
+===== cell 71 =====
+              held out  records held out  records used for training  macro AUROC
+0  device = CS100    3              5886                      15479       0.8715
+1       device = CS-12              4003                      17259       0.8484
+2  device = AT-6 C 5.5              3921                      17430       0.8856
+3   device = CS-12   E              2865                      18503       0.8752
+4  device = AT-6     6              2252                      19107       0.8755
+5           site = 0.0              8671                      12716       0.8927
+6           site = 1.0              6242                      15097       0.8779
+7           site = 2.0              5019                      16369       0.8551
+8           site = 3.0               550                      20838       0.8754reference: base model on the standard test fold = 0.871 | worst held-out group = 0.848 | spread = 0.044
+
+
+===== cell 72 =====
+  lead I: trained in 10s (best epoch 25)
+  lead V1: trained in 11s (best epoch 37)
+  lead V5: trained in 4s (best epoch 7)
+             test AUROC  95% CI low  95% CI high  difference vs lead II  diff CI low  diff CI high   NORM     MI   STTC     CD    HYP
+single lead                                                                                                                          
+II                0.862       0.851        0.872                  0.000        0.000         0.000  0.906  0.830  0.883  0.878  0.811
+I                 0.837       0.826        0.848                 -0.024       -0.035        -0.013  0.888  0.781  0.878  0.820  0.820
+V1                0.822       0.810        0.835                 -0.039       -0.051        -0.027  0.846  0.799  0.785  0.865  0.817
+V5                0.854       0.843        0.864                 -0.008       -0.017         0.001  0.898  0.784  0.912  0.828  0.846Note: one seed per lead; differences below about 0.01 AUROC are within seed noise (see the seed table).
+Relevance: smartwatches / handheld recorders measure lead I, patches often a V1-like lead; this table shows what each single lead can do.
+
+
+===== cell 73 =====
+  3 leads: II+I+V5 trained in 21s
+  2 leads: II+V6 trained in 5s
+      size search winner (features) fixed set  CNN val AUROC (winner)  CNN val AUROC (fixed)  CNN test AUROC (winner)  CNN test AUROC (fixed)  difference  \
+0  3 leads                  II+I+V5   I+II+V2                  0.9199                 0.9192                   0.9099                   0.917     -0.0072   
+1  2 leads                    II+V6      I+II                  0.8997                 0.9050                   0.8868                   0.900     -0.0132   
+
+   CI low  CI high  seconds  
+0 -0.0126  -0.0020  21.3575  
+1 -0.0194  -0.0069   5.4587  3 leads: feature-search winner II+I+V5 vs fixed I+II+V2 with the CNN: -0.0072 AUROC -> CLEARLY WORSE
+2 leads: feature-search winner II+V6 vs fixed I+II with the CNN: -0.0132 AUROC -> CLEARLY WORSE
+
+
+===== cell 74 =====
+one network trained with random lead dropout in 15s (best epoch 37 of 60)
+       one model (lead dropout)  dedicated model per lead set  difference  CI low  CI high
+leads                                                                                     
+12                       0.9258                        0.9301     -0.0043 -0.0072  -0.0015
+6                        0.8949                        0.8990     -0.0042 -0.0069  -0.0015
+3                        0.9095                        0.9170     -0.0074 -0.0107  -0.0042
+2                        0.8912                        0.9000     -0.0088 -0.0118  -0.0058
+1                        0.8476                        0.8616     -0.0141 -0.0181  -0.0099one shared network vs 5 dedicated networks: mean difference -0.0078 AUROC (negative = dedicated is better)
+<Figure size 990x306 with 2 Axes>lead whose removal hurts each class most: {'NORM': 'V1', 'MI': 'aVF', 'STTC': 'V1', 'CD': 'V1', 'HYP': 'V5'}
+Caution: leads are partly redundant (e.g. II/III/aVF), so removal of one lead understates its information; use Section 11b-1 for subset value.
+
+
+===== cell 75 =====
+       CNN1D parameters  CNN1D size (KB)  CNN1D latency (ms/record)  ResNet1D parameters  ResNet1D size (KB)  ResNet1D latency (ms/record)
+leads                                                                                                                                     
+12               190405            743.8                       0.42              1025733              4006.8                          1.42
+6                189061            738.5                       0.43              1022853              3995.5                          3.92
+3                188389            735.9                      14.01              1021413              3989.9                          1.39
+2                188165            735.0                       0.38              1020933              3988.0                          1.37
+1                187941            734.1                       0.44              1020453              3986.1                          1.40hand-crafted feature extraction (all 12 leads, one core): 1.7 ms/record - this dominates the feature-based pipeline's inference time
+a network that uses fewer leads has the same convolution cost per lead, but fewer input channels; the main saving of fewer leads is in the hardware and the patient burden, not in compute.
+
+
+===== cell 76 =====
+                                       extension finding                                   value
+0                             best companion lead for II                                   II+V6
+1                                best 3-lead set with II                                 II+I+V5
+2                           single-lead test AUROC (CNN)  {'I': 0.837, 'V1': 0.822, 'V5': 0.854}
+3  one network for all lead sets: mean loss vs dedicated                                  0.0078EXTENSIONS DONE
+
+
+===== cell 77 =====
+                  flag  flagged     n  macro AUROC  CI low  CI high                                                           note
+0         static_noise    False  1851        0.932   0.925    0.938                                                               
+1         static_noise     True   307        0.926   0.905    0.944                                                               
+2          burst_noise    False  2120        0.930   0.923    0.937                                                               
+3          burst_noise     True    38        0.939   0.888    0.979                                                               
+4       baseline_drift    False  1927        0.931   0.923    0.937                                                               
+5       baseline_drift     True   231        0.928   0.906    0.947                                                               
+6  electrodes_problems    False  2156        0.930   0.924    0.937                                                               
+7  electrodes_problems     True     2          NaN     NaN      NaN  insufficient records (<30 or a class is missing): no estimate
+8            pacemaker    False  2156        0.931   0.924    0.937                                                               
+9            pacemaker     True     2          NaN     NaN      NaN  insufficient records (<30 or a class is missing): no estimateAUROC drop on noisy / flagged recordings:
+flagged              False   True  drop when flagged
+flag                                                
+baseline_drift       0.931  0.928              0.004
+burst_noise          0.930  0.939             -0.008
+electrodes_problems  0.930    NaN                NaN
+pacemaker            0.931    NaN                NaN
+static_noise         0.932  0.926              0.006NOT estimable on the test fold (fewer than 30 flagged records): ['electrodes_problems', 'pacemaker']; the claim 'robust to these' cannot be made, only that they are rare
+
+
+===== cell 79 =====
+<Figure size 1080x990 with 10 Axes><Figure size 990x288 with 2 Axes>most relied-on lead per class: {'NORM': 'aVR', 'MI': 'V1', 'STTC': 'V6', 'CD': 'aVF', 'HYP': 'V5'}
+Caution: leads III/aVR/aVL/aVF are linear combinations of I and II, so zeroing one of them understates its information; use occlusion as a guide to where the network looks, not as proof of causation.
+
+
+===== cell 81 =====
+perturbation                 noise 20 dB  noise 10 dB  noise 5 dB  wander 0.5 SD  wander 1.0 SD  noise 20 dB (then filtered)  noise 10 dB (then filtered)  \
+model                                                                                                                                                       
+CNN1D 1 lead(s)                   0.0010       0.0143      0.0550         0.0021         0.0197                       0.0004                       0.0083   
+CNN1D 12 lead(s)                 -0.0001       0.0029      0.0163         0.0060         0.0313                      -0.0001                       0.0022   
+LogReg 12 leads (features)       -0.0001       0.0034      0.0341        -0.0004         0.0034                      -0.0003                       0.0014   
+XGBoost 12 leads (features)       0.0000       0.0062      0.0335         0.0005         0.0098                       0.0000                       0.0047   
+
+perturbation                 noise 5 dB (then filtered)  wander 0.5 SD (then filtered)  wander 1.0 SD (then filtered)  
+model                                                                                                                  
+CNN1D 1 lead(s)                                  0.0336                        -0.0002                        -0.0002  
+CNN1D 12 lead(s)                                 0.0123                         0.0001                         0.0001  
+LogReg 12 leads (features)                       0.0141                        -0.0002                        -0.0003  
+XGBoost 12 leads (features)                      0.0173                        -0.0002                        -0.0003  <Figure size 1080x360 with 1 Axes>most robust on average: LogReg 12 leads (features) (mean AUROC drop 0.006); least robust: CNN1D 1 lead(s) (0.013); largest single drop: CNN1D 1 lead(s) under noise 5 dB (0.055, CI 0.047 to 0.064) | 25s
+columns without '(then filtered)' add the disturbance AFTER the pipeline's band-pass (worst case); columns with it add it BEFORE re-applying the band-pass (as deployed).
+
+
+===== cell 83 =====
+                     records  NORM-labelled  NORM + a disease label  % of NORM records  % of all records
+split                                                                                                   
+train (folds 1-8)      17084           7596                     353               4.65              2.07
+validation (fold 9)     2146            955                      41               4.29              1.91
+test (fold 10)          2158            963                      51               5.30              2.36policy in force (CONFIG['NORM_CONFLICT']): keep
+      records labelled NORM and this class
+MI                                       1
+STTC                                    33
+CD                                     415
+HYP                                      5    leads                    model  all test records  without NORM+disease records  records removed    gain
+0      12            LogReg (BASE)            0.8713                        0.8748               51  0.0035
+1      12          ResNet1D (deep)            0.9305                        0.9352               51  0.0047
+2      12  Ensemble (val-weighted)            0.9305                        0.9352               51  0.0047
+3       6            LogReg (BASE)            0.8398                        0.8447               51  0.0049
+4       6          ResNet1D (deep)            0.8975                        0.9028               51  0.0053
+5       6  Ensemble (val-weighted)            0.8975                        0.9028               51  0.0053
+6       3            LogReg (BASE)            0.8454                        0.8489               51  0.0035
+7       3          ResNet1D (deep)            0.9150                        0.9192               51  0.0042
+8       3  Ensemble (val-weighted)            0.9184                        0.9227               51  0.0043
+9       2            LogReg (BASE)            0.8329                        0.8373               51  0.0044
+10      2          ResNet1D (deep)            0.8979                        0.9030               51  0.0051
+11      2  Ensemble (val-weighted)            0.9013                        0.9062               51  0.0049
+12      1            LogReg (BASE)            0.7858                        0.7902               51  0.0044
+13      1          ResNet1D (deep)            0.8617                        0.8669               51  0.0052
+14      1  Ensemble (val-weighted)            0.8617                        0.8669               51  0.0052mean AUROC change when the contradictory test records are removed: +0.0046
+
+
+===== cell 84 =====
+           model                             trained on  n train  test AUROC (all)  test AUROC (clean subset)
+0  LogReg (BASE)                   all training records    17084            0.8713                     0.8748
+1  LogReg (BASE)           without NORM+disease records    16731            0.8702                     0.8748
+2  LogReg (BASE)  human-validated training records only    11591            0.8713                     0.8750
+3            MLP                   all training records    17084            0.8914                     0.8945
+4            MLP           without NORM+disease records    16731            0.8927                     0.8971
+5            MLP  human-validated training records only    11591            0.8846                     0.8881effect of training on cleaner labels (12 leads, fast models):
+trained on     all training records  human-validated training records only  without NORM+disease records  effect of cleaning
+model                                                                                                                       
+LogReg (BASE)                0.8713                                 0.8713                        0.8702             -0.0001
+MLP                          0.8914                                 0.8846                        0.8927              0.0013If training on cleaner labels barely changes the score, label noise is not what limits these models; if it helps clearly, a cleaner-label training run for the deep models is worth the time.
+
+
+===== cell 87 =====
+    ensemble - best single  CI low  CI high
+12                  0.0000  0.0000    0.000
+6                   0.0000  0.0000    0.000
+3                   0.0035  0.0019    0.005
+2                   0.0033  0.0017    0.005
+1                   0.0000  0.0000    0.000                                                                                       check  passed
+0                            base model clearly beats the prior-only floor at every lead set    True
+1  validation AUROC never exceeds the upper 95% limit of the test AUROC by more than 0.02...    True
+2  a lead set never loses to a subset of itself by more than 0.03 (best model of each, ne...    True
+3                           every selected feature set has no redundant / collinear features    True
+4                                                      test suite: 176,773 cases, 0 failures    True
+5                                                   no patient appears in more than one fold    True
+6  ensemble is not clearly worse than the best single model (CI of the difference does no...    TrueRED-FLAG REGISTER (everything found during the run):
+              area                                                                                    finding severity  \
+0          signals                                               1 records contain a flat (disconnected) lead  WARNING   
+1          signals                                                                    23 records exceed 10 mV  WARNING   
+2      calibration              raw (uncalibrated) probabilities are poorly calibrated at 1 leads (ECE 0.123)  WARNING   
+3             data                                                       class imbalance (rarest class 12.4%)     INFO   
+4           design  the 6 limb leads carry only 2 independent signals (III, aVR, aVL, aVF are derived from...     INFO   
+5         features                                          454 missing feature cells (failed beat detection)     INFO   
+6      calibration  recalibration (Platt/isotonic, fitted on validation) lowers mean test ECE from 0.103 t...     INFO   
+7           labels           test labels are far more often human-validated (100%) than training labels (68%)     INFO   
+8   generalisation          leave-one-group-out AUROC stays within 0.05 of the standard test (0.848 vs 0.871)     INFO   
+9        extension               a single lead-dropout network is within 0.01 AUROC of the dedicated networks     INFO   
+10          labels  445 records (2.1%) carry NORM plus a disease label; removing them from the test set ch...     INFO   
+
+                                                                                       action  
+0                                  kept; features are robust to flat leads (imputed, counted)  
+1                                     kept; band-pass and standardisation limit the influence  
+2   fixed in Section 10.2: Platt / isotonic recalibration fitted on the validation fold (s...  
+3                                        weighted loss, AUROC/AUPRC and per-class F1 reported  
+4                interpret 6 vs 2 lead differences as re-parametrisation, not new information  
+5                                                        median-imputed with training medians  
+6   report recalibrated probabilities; thresholds below remain tuned on raw validation scores  
+7   expected for PTB-XL folds 9-10; training labels are noisier, so test scores may be a l...  
+8                                  no strong sign of device/site shortcuts for the base model  
+9                                       practical: one model can serve any lead configuration  
+10         report both numbers; sensitivity analysis only (the benchmark keeps these records)  severity counts: {'INFO': 8, 'WARNING': 3}
+
+
+===== cell 88 =====
+retraining the base model gives identical probabilities: True
+saved outputs_ecg_leads/run_manifest.json (config, selected features, best hyperparameters, versions)
+outputs folder: ['ckpt', 'final_metrics.csv', 'noise_robustness.csv', 'results_lead_reduction.csv', 'run_manifest.json']
+
+
+===== cell 89 =====
+release/tests/test_pipeline.py: PASSED
+MLflow: logged 35 runs to ./mlflow.db (view with: mlflow ui --backend-store-uri sqlite:///mlflow.db)
+inference.py on a test record: OK
+NORM  probability 0.981  threshold 0.40  -> POSITIVE
+MI    probability 0.033  threshold 0.62  -> negative
+STTC  probability 0.017  threshold 0.70  -> negative
+CD    probability 0.006  threshold 0.82  -> negative
+HYP   probability 0.001  threshold 0.80  -> negative
+
+release folder: ['.github/workflows/ci.yml', '.gitignore', 'DATA_STATEMENT.md', 'README.md', 'configs/experiment.json', 'inference.py', 'models/cnn1d_12leads.pt', 'models/cnn1d_1leads.pt', 'models/cnn1d_2leads.pt', 'models/cnn1d_3leads.pt', 'models/cnn1d_6leads.pt', 'models/meta.json', 'models/resnet1d_12leads.pt', 'models/zmean.npy', 'models/zstd.npy', 'reports/final_metrics.csv', 'reports/results_lead_reduction.csv', 'reports/run_manifest.json', 'requirements.txt', 'src/ecglib.py', 'tests/ecg_tests_full.py', 'tests/test_pipeline.py']
+
+
+===== cell 90 =====
+==========================================================================================
+SUMMARY (real PTB-XL)
+==========================================================================================
+Base model (LogReg) 12 leads: test AUROC 0.871 | best single model at 12 leads: ResNet1D (deep) 0.930 | ensemble: 0.930
+12 leads (headline): macro AUROC 0.930, balanced accuracy 0.833, MCC 0.674, macro F1 0.750
+12 leads (secondary): per-label accuracy 0.888 (trivial baseline 0.741), exact-match accuracy 0.628, Hamming loss 0.112, Brier 0.094
+1 lead : ensemble AUROC 0.862 (loss of 0.069 versus 12 leads), per-label accuracy 0.824
+Selected features per lead set: {12: 98, 6: 43, 3: 39, 2: 27, 1: 15} | redundant/collinear features removed: 168
+Deep models converged: 10 of 10 | ensemble not clearly worse than best single: True (differences {12: 0.0, 6: 0.0, 3: 0.0035, 2: 0.0033, 1: 0.0})
+CNN+ResNet equal-weight blend beats the best single model at 5 of 5 lead sets (exploratory, see Section 10.2)
+Hypotheses: H1 SUPPORTED | H2 REVERSED (gap grows) | H3 SUPPORTED
+Tests: 176,773 cases, 0 failures, branch coverage 98.2%, mutation score 100%
+Design targets:
+   [MET] T1: 12-lead deep model macro AUROC >= 0.90
+   [MET] T2: 12-lead best feature-based macro AUROC >= 0.85
+   [MET] T3: all 20 model-by-lead-set configurations (LogReg, XGBoost, CNN1D, ResNet1D x 5 lead sets) evaluated with CIs [20/20]
+   [MET] T4: reruns with one command (release/ has requirements, README, configs, seeds; pytest passes; inference script runs)
+   [MET] T5 (Phase 2 protocol): 3 seeds per deep configuration [fewest seeds in any deep configuration: 3]
+   [MET] T6: experiment tracking (MLflow) logged every configuration
+   [MET] T7: 12-lead deep model within 0.03 AUROC of the published benchmark (~0.93)
+   [MET] T9: every deep configuration converged (validation AUROC gain < 0.003 over the last 3 epochs)
+   [MET] T10: recalibrated test ECE <= 0.05 at every lead set
+   [MET] T8: deep models tuned on a small grid (validation fold) and noise robustness evaluated
+
+Total run time: 20.9 minutes. DONE.
+

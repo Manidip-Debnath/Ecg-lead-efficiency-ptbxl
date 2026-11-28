@@ -1,0 +1,486 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\renewcommand{\thesection}{\arabic{section}}
+\makeatletter\def\thesubsectiondis{\thesection.\arabic{subsection}}\makeatother
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em T\kern-.1667em\lower.7ex\hbox{E}\kern-.125em X}}
+\newcommand{\auroc}{AUROC}
+\hyphenation{ECG-Net PTB-XL}
+
+\begin{document}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+
+\title{Lead-Efficient ECG Classification on PTB-XL: How Many Leads Does a Machine Learning Model Need?}
+
+\author{\IEEEauthorblockN{Manidip Debnath}
+\IEEEauthorblockA{Department of Computer Science and Engineering, School of Engineering and Computer Science\\
+Oakland University, Rochester, MI, USA\\
+manidipdeb@oakland.edu}
+\\
+\IEEEauthorblockA{\textit{CSI 5170/4170: Machine Learning, Fall 2026 --- Final Project, Phase 3}}}
+
+\maketitle
+
+\begin{abstract}
+A single ECG lead still reaches a macro AUROC of 0.862 on PTB-XL, and three leads reach 0.917, against 0.930 for all twelve. Wearables and home recorders capture only one or two leads, so we ask how much diagnostic accuracy a model loses when it sees 6, 3, 2 or 1 leads instead of 12, and whether feature-based or deep models degrade more gracefully. We use the 21{,}388 PTB-XL records that carry a diagnostic superclass (NORM, MI, STTC, CD, HYP), the official patient-wise folds, and five lead sets. Logistic regression, random forest, XGBoost and an MLP on hand-crafted features are compared with a 1D CNN and a ResNet1D (three seeds each) using paired patient-level bootstrap intervals with Holm correction. At 12 leads the deep models beat the best feature model by $+0.039$ AUROC (95\% CI $+0.033$ to $+0.046$). Contrary to our hypothesis, the gap does not narrow as leads are removed: the deep models lose 0.069 AUROC from 12 to 1 lead, the feature models 0.076 to 0.086 (paired change in the gap $-0.011$, CI $-0.020$ to $-0.001$). The loss depends on the condition: hypertrophy ($-0.106$) and myocardial infarction ($-0.095$) suffer most, conduction disturbance ($-0.042$) least. Platt or isotonic recalibration cuts the mean calibration error from 0.103 to 0.007 without changing ranking, and a noise study shows losses of 0.012--0.055 AUROC at 5~dB. A single well-trained lead can support screening, but detecting infarction and hypertrophy needs more leads.
+\end{abstract}
+
+\begin{IEEEkeywords}
+electrocardiogram, PTB-XL, reduced-lead ECG, deep learning, calibration, statistical significance, wearable health
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+\label{sec:intro}
+The electrocardiogram (ECG) is the most widely used non-invasive test of cardiac function, and automatic interpretation increasingly supports clinicians. Deep networks now reach cardiologist-level performance on selected tasks \cite{hannun2019,ribeiro2020}. Nearly all of this work assumes the standard 12-lead recording, whereas the devices that bring ECG to patients outside the hospital, such as smartwatches, patches and handheld recorders, record one or two leads. Knowing how much a model loses when it sees fewer leads decides which conditions such devices can responsibly screen for.
+
+\textbf{Problem statement.} Our research question is: \emph{how much classification accuracy is lost when a model uses 6, 3, 2 or 1 ECG leads instead of all 12, and do feature-based or deep models degrade more gracefully?} We test three hypotheses. \textbf{H1:} a deep CNN beats feature-based models at 12 leads. \textbf{H2:} the gap between deep and feature-based models narrows as leads are removed. \textbf{H3:} sensitivity to lead removal differs by diagnostic class, with myocardial infarction (MI) hurt more than conduction disturbance (CD).
+
+\textbf{Existing solutions.} PTB-XL \cite{wagner2020} provides a large public 12-lead dataset with patient-wise folds, and a benchmark on it found that ResNet- and Inception-style CNNs outperform feature-based algorithms by a large margin \cite{strodthoff2021}. The PhysioNet/Computing in Cardiology Challenge 2021 asked teams to classify cardiac abnormalities from twelve-lead and reduced-lead ECGs \cite{reyna2021}. These works leave three gaps: the benchmark concentrates on full recordings; the Challenge compares submitted systems rather than controlled model families; and neither tests, with confidence intervals, whether the \emph{gap} between model families changes with lead count or which diagnoses suffer.
+
+\textbf{Proposed solution.} We run one controlled pipeline on PTB-XL with a fixed split, fixed preprocessing, and the same tuning budget for every lead set. In summary, this project makes the following contributions:
+\begin{itemize}
+\item We measure macro AUROC for four feature-based models and two deep networks (three seeds each) on five lead sets (12, 6, 3, 2, 1 leads), with paired patient-level bootstrap intervals and Holm correction.
+\item We test H1--H3 directly. H1 and H3 are supported; H2 is reversed: the deep models' lead grows slightly as leads are removed (paired change $-0.011$, 95\% CI $-0.020$ to $-0.001$).
+\item We give a per-class view of lead removal and a single-lead comparison (II, I, V1, V5): hypertrophy and infarction lose about 0.10 AUROC from 12 to 1 lead, conduction disturbance about 0.04.
+\item We check calibration, noise robustness, label-quality sensitivity and saliency, and release code, tests, weights and an inference script.
+\end{itemize}
+
+%=====================================================================
+\section{Related Work}
+\label{sec:related}
+Table~\ref{tab:related} answers, for each related work, what its problem and method are, how ours differs, and why ours is better suited to our question. In short, no prior work we found measures with confidence intervals how the deep-versus-feature gap and the per-diagnosis loss change as leads are removed.
+
+\begin{table*}[t]
+\centering
+\caption{Related work and how this project differs.}
+\label{tab:related}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{2.6cm}p{4.6cm}p{4.6cm}p{4.6cm}}
+\toprule
+\textbf{Work} & \textbf{Their problem and method} & \textbf{How ours differs} & \textbf{Why ours is better for this question}\\
+\midrule
+PTB-XL dataset, Wagner et al.~\cite{wagner2020} & Release of 21{,}799 clinical 12-lead ECGs from 18{,}869 patients with cardiologist labels, aggregated diagnostic superclasses and recommended patient-wise folds. & We use the dataset and its folds unchanged and add a controlled study of how many leads are needed. & Builds on a standard benchmark, so every number is comparable with prior PTB-XL work; adds the lead-reduction axis the dataset paper does not study.\\
+Deep learning for ECG analysis, Strodthoff et al.~\cite{strodthoff2021} & Benchmark of deep time-series classifiers on PTB-XL tasks; CNNs, mainly ResNet- and Inception-based, outperform feature-based algorithms by a large margin. & Their benchmark uses full recordings. We ask how the deep advantage changes with 6, 3, 2 and 1 leads and test the change statistically. & Directly tests H2 with paired intervals, and shows the advantage does not shrink, which a 12-lead benchmark cannot show.\\
+PhysioNet/CinC Challenge 2021, Reyna et al.~\cite{reyna2021} & Open competition on identifying cardiac abnormalities from twelve-lead and reduced-lead ECGs; 68 teams submitted algorithms. & The Challenge ranks submitted systems on a shared score. We hold preprocessing, split and tuning budget fixed and compare model families. & A controlled design attributes differences to the model family and the lead set rather than to each team's pipeline, and gives per-class results.\\
+Deep ECG classifiers, Hannun et al.~\cite{hannun2019}, Ribeiro et al.~\cite{ribeiro2020} & Large-scale deep networks reaching cardiologist-level performance on ambulatory single-lead and 12-lead ECGs. & Their data are very large or private. We use a public dataset, a modest compute budget and report calibration and noise robustness. & Reproducible by a student on one GPU (the final run took 21 minutes using saved checkpoints), with released code, weights and tests.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+%=====================================================================
+\section{A Motivating Example}
+\label{sec:motivation}
+Consumer smartwatches now record a single-lead ECG, and studies compare it with lead~I of a 12-lead ECG \cite{aw_lead1}. A clinical accuracy study found that the Apple Watch single-lead ECG identifies atrial fibrillation with high accuracy, but concluded that the 12-lead ECG remains necessary to confirm the diagnosis \cite{aw_accuracy}. Consider a patient who feels chest discomfort, records a single-lead strip on such a device and sends it to a clinic. The clinic must decide whether to call the patient in, and a model that reads that strip sees much less of the heart than a hospital machine does.
+
+Our results show what that costs. On PTB-XL, a model that sees only lead~II still ranks normal and abnormal records well for NORM (AUROC 0.906) and for conduction disturbance (0.883), but for myocardial infarction it falls from 0.928 with 12 leads to 0.833, and for hypertrophy from 0.911 to 0.805. A one-seed comparison of single leads (Section~\ref{sec:results}) shows that the choice of lead matters too: lead~I, the lead a watch records, reaches a macro AUROC of 0.837 against 0.862 for lead~II. A clinic can therefore use a single lead for general screening, but a negative single-lead result should not rule out infarction or hypertrophy. Three leads (I, II, V2) recover most of the loss, with a macro AUROC of 0.917 against 0.930 for twelve. This is why we ask how many leads a model needs, and for which conditions.
+
+%=====================================================================
+\section{Approach}
+\label{sec:approach}
+Fig.~\ref{fig:pipe} shows the whole pipeline: patient-wise splits, preprocessing for each lead set, the two model families, and the final evaluation on the untouched test fold.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig/fig_pipeline.pdf}
+\caption{Study pipeline. Every choice (scaling statistics, feature selection, hyperparameters, thresholds, calibration) uses training or validation data only; the test fold is used once for the final results.}
+\label{fig:pipe}
+\end{figure*}
+\subsection{Data Collection and Preprocessing}
+\textbf{Data source.} We use PTB-XL v1.0.3 \cite{wagner2020,ptbxl_physionet}, a clinical dataset of 21{,}799 ten-second, 12-lead ECG records from 18{,}869 patients, recorded with Schiller devices between 1989 and 1996 and annotated by up to two cardiologists with SCP-ECG statements. We use the 100~Hz version. Statements are aggregated into five diagnostic superclasses: normal (NORM), myocardial infarction (MI), ST/T change (STTC), conduction disturbance (CD) and hypertrophy (HYP). A record may carry several superclasses, so the task is multi-label with five binary targets. We keep the 21{,}388 records that have at least one diagnostic superclass. Splitting follows the official patient-wise folds: folds 1--8 for training (17{,}084 records), fold 9 for validation and model selection (2{,}146) and fold 10 as the held-out test set (2{,}158). No patient appears in more than one fold, which is checked by a test in the released suite.
+
+\textbf{Lead sets.} The independent variable is the lead set: all 12 leads; the 6 limb leads (I, II, III, aVR, aVL, aVF); 3 leads (I, II, V2); 2 leads (I, II); and 1 lead (II). The six limb leads contain only two independent signals, because III, aVR, aVL and aVF are linear combinations of I and II, which explains why 3 leads (with chest lead V2) outperform the 6 limb leads.
+
+\textbf{Preprocessing.} Each signal is band-pass filtered from 0.5 to 40~Hz to remove baseline wander and high-frequency noise, then standardised per lead with the training-set mean and standard deviation only, so no information flows from validation or test records. For the feature-based models we detect R~peaks with our own detector and compute about 15 features per lead (mean, standard deviation, skewness, kurtosis, extremes, R, S and T amplitudes, ST level, QRS area, three spectral band powers and spectral entropy) plus 6 global features (heart rate, SDNN, RMSSD, RR range, beat count and QRS width). Features that fail to compute because beat detection failed (454 cells) are filled with training-set medians. Redundant features are then removed in three steps on training data only: a correlation filter at 0.95, a relevance ranking against the labels, and iterative variance-inflation-factor pruning (threshold 10), which removed 168 features in total. The selected feature counts are 98, 43, 39, 27 and 15 for 12, 6, 3, 2 and 1 leads. For the networks the standardised waveform is used directly.
+
+\textbf{Data quality.} The signal check flagged one record with a flat lead and 23 records above 10~mV; both are kept and reported. Fifty-one test records (and 353 training records) carry both NORM and a disease label; we keep them by default and rerun the analysis without them as a sensitivity check (Section~\ref{sec:results}). Class balance is imperfect (the rarest class covers 12.4\% of records), so the networks use class-weighted loss. PTB-XL is released under a CC~BY~4.0 licence, and personal information in the metadata is pseudonymised by the dataset authors.
+
+\subsection{Model Selection and Training}
+\textbf{Algorithms and why they fit.} Because each question is about \emph{lead count}, we need models of different inductive bias that are all reasonable on ECG.
+\begin{itemize}
+\item \emph{Prior-only floor} predicts class frequencies (AUROC 0.5); any real model must beat it.
+\item \emph{Logistic regression (base model)} is interpretable and strongly regularised, which suits about 100 correlated features; it is the reference for all paired comparisons.
+\item \emph{Random forest} \cite{breiman2001} and \emph{XGBoost} \cite{chen2016} capture non-linear interactions between features and are strong on tabular data.
+\item \emph{MLP} tests whether a small neural network on the same features adds anything over trees.
+\item \emph{1D CNN} and \emph{ResNet1D} \cite{he2016} learn directly from the waveform, so they can use morphology that hand-crafted features miss; convolution matches the local, shift-invariant structure of heartbeats, and residual connections ease the training of deeper stacks. ResNet-style networks were the strongest family in the PTB-XL benchmark \cite{strodthoff2021}.
+\end{itemize}
+A validation-weighted ensemble and an equal-weight CNN+ResNet blend are evaluated as exploratory extras.
+
+\textbf{Training process and tuning.} Feature models are tuned by a small search on the training folds with cross-validation (logistic regression: 8 settings of $C$; random forest: 10 settings of trees, leaf size and depth; XGBoost: 16 settings of depth, learning rate, trees, minimum child weight and $L_2$ penalty; MLP: 8 settings of width and $\alpha$). A selection score penalises a train--CV gap above 0.03 to avoid overfitted choices. The CNN has about 190{,}000 parameters and the ResNet1D about 1.02 million (1{,}025{,}733 at 12 leads) with widths 32, 64, 128 and 128. Both are trained with a class-weighted binary cross-entropy loss, the AdamW optimiser \cite{loshchilov2019} with a one-cycle learning-rate schedule \cite{smith2019}, batch size 128, at most 40 epochs, and early stopping with patience 6 on validation macro AUROC. Augmentation consists of random amplitude scaling, additive noise and time shift. We tuned a small set of 13 configurations (6 for the CNN, 7 for the ResNet1D) over learning rate $\{10^{-3}, 2\times10^{-3}, 4\times10^{-3}\}$, dropout $\{0.2, 0.3\}$ and weight decay $\{10^{-3}, 10^{-2}\}$ at 12 leads on the validation fold, then reused the selected values for all lead sets and seeds (Table~\ref{tab:hp}). Each deep configuration is trained with three seeds (0, 1, 2) and the seed-averaged probabilities are evaluated. Per-class decision thresholds are chosen by maximising F1 on the validation fold only. Mixed-precision (bfloat16) training on one GPU keeps the study short: the final run took 20.9 minutes with saved checkpoints for most deep models, and training them from scratch takes longer. The test fold was never used for any choice.
+
+\begin{table}[t]
+\centering
+\caption{Selected deep-model hyperparameters (validation fold, 12 leads); LR = learning rate, Params.\ = trainable parameters.}
+\label{tab:hp}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Model & LR & Dropout & Wt.\ decay & Params.\\
+\midrule
+1D CNN & $10^{-3}$ & 0.3 & $10^{-2}$ & 190{,}405\\
+ResNet1D & $10^{-3}$ & 0.2 & $10^{-2}$ & 1{,}025{,}733\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Experimental Evaluation}
+\label{sec:eval}
+\subsection{Methodology}
+\textbf{Research question and hypotheses.} The research question and H1--H3 are those stated in Section~\ref{sec:intro}. Their tests are: H1, the paired difference in test macro AUROC between the best deep model and the best feature model at 12 leads; H2, the change of that difference between 12 leads and 1 lead; H3, the difference between the per-class AUROC losses of MI and CD from 12 to 1 lead.
+
+\textbf{Variables.} The independent variables are the \emph{lead set} (12, 6, 3, 2, 1) and the \emph{model family} (feature-based or deep, with six concrete models). The dependent variables are test macro AUROC, per-class AUROC, calibration error, and the AUROC lost under added noise. Preprocessing, split, class weighting and tuning budget are held fixed.
+
+\textbf{Data and why it is realistic.} Training uses folds 1--8 and tuning uses fold 9. Evaluation uses fold 10, whose labels are 100\% human-validated and whose patients never appear in training. PTB-XL is a large, real clinical sample with a mix of normal and abnormal ECGs from many patients, which makes it a realistic if single-centre benchmark.
+
+\textbf{Comparisons and statistics.} We compare each model with the logistic-regression base model and the deep models with the best feature model. Uncertainty comes from a patient-level bootstrap with 2{,}000 resamples; comparisons use the same resamples for both models (paired), and $p$-values are Holm-adjusted \cite{holm1979} across the family of tests. Seed-to-seed standard deviation of the deep models is at most 0.0031 AUROC, so differences below about 0.006 between single runs are treated as noise \cite{efron1993}.
+
+\textbf{Libraries and frameworks.} Python 3.11.16, PyTorch 2.15 \cite{paszke2019} for the networks, scikit-learn 1.9.1 \cite{pedregosa2011} for logistic regression, random forest, the MLP and preprocessing, XGBoost 3.2.0 \cite{chen2016}, \texttt{wfdb} 5.5.1 for reading PTB-XL, NumPy 2.4.6, pandas 3.1.1, SciPy 1.17.1 and Matplotlib 3.11.2. Runs are tracked with MLflow. The study ran on one NVIDIA RTX PRO 6000 Blackwell GPU with CUDA 13.2.
+
+\subsection{Evaluation Metrics}
+\begin{itemize}
+\item \textbf{Macro AUROC} (primary). The area under the ROC curve is threshold-free and insensitive to class imbalance, and macro averaging gives each diagnosis equal weight. It is also the metric of the PTB-XL benchmark \cite{strodthoff2021}, so results are comparable.
+\item \textbf{Per-class AUROC} shows which diagnoses depend on which leads (H3).
+\item \textbf{Sensitivity, specificity and precision} at validation-tuned thresholds describe use in practice, since a screening tool must trade missed cases against false alarms; they are reported per class.
+\item \textbf{Balanced accuracy, macro F1 and the Matthews correlation coefficient (MCC)} \cite{matthews1975} summarise thresholded performance fairly under imbalance. Per-label accuracy is always compared with the all-negative baseline of 0.741, because accuracy alone is misleading here.
+\item \textbf{Expected calibration error (ECE) and Brier score} measure whether predicted probabilities can be trusted, which matters when a clinician reads a probability. Calibration is improved with Platt scaling or isotonic regression fitted on validation data \cite{platt1999,guo2017}.
+\item \textbf{AUROC lost under noise} measures robustness for noisy wearable signals.
+\end{itemize}
+
+\subsection{Results}
+\label{sec:results}
+\textbf{Main results.} Table~\ref{tab:main} and Fig.~\ref{fig:auroc} give test macro AUROC for every model and lead set. The deep models are above every feature model at every lead count, and all models are far above the prior-only floor of 0.5. The 3-lead set beats the 6-lead limb set although it has fewer leads, because V2 adds a chest-lead view while the six limb leads hold only two independent signals. Paired bootstrap differences against the base model are significant everywhere after Holm correction (adjusted $p\le0.0125$); at 12 leads they are $+0.0141$ (random forest), $+0.0202$ (XGBoost), $+0.0201$ (MLP), $+0.0589$ (1D CNN, 95\% CI $0.0509$--$0.0674$) and $+0.0593$ (ResNet1D, CI $0.0512$--$0.0674$).
+
+\begin{table}[t]
+\centering
+\caption{Test macro AUROC by model and lead set (deep models: average of three seeds). 95\% patient-bootstrap intervals are about $\pm0.01$, e.g.\ 0.930 [0.923, 0.937] for the CNN at 12 leads and 0.862 [0.851, 0.872] at 1 lead.}
+\label{tab:main}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Model & 12 & 6 & 3 & 2 & 1\\
+\midrule
+Prior only (floor) & 0.500 & 0.500 & 0.500 & 0.500 & 0.500\\
+Logistic regression (base) & 0.871 & 0.840 & 0.845 & 0.833 & 0.786\\
+Random forest & 0.885 & 0.858 & 0.867 & 0.858 & 0.810\\
+XGBoost & 0.891 & 0.859 & 0.870 & 0.859 & 0.812\\
+MLP & 0.891 & 0.859 & 0.872 & 0.857 & 0.807\\
+1D CNN & \textbf{0.930} & \textbf{0.899} & \textbf{0.917} & \textbf{0.900} & \textbf{0.862}\\
+ResNet1D & \textbf{0.930} & 0.898 & 0.915 & 0.898 & \textbf{0.862}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/fig_auroc.pdf}
+\caption{Test macro AUROC against the number of leads for six models, with 95\% patient-bootstrap intervals (lines are offset slightly for legibility). Deep models (solid) stay above feature models (dashed) at every lead count.}
+\label{fig:auroc}
+\end{figure}
+
+\textbf{Hypothesis tests.} Table~\ref{tab:hyp} summarises H1--H3. Going from 12 to 1 lead costs the deep models 0.069 AUROC (CNN and ResNet1D), and the feature models 0.076 (random forest), 0.079 (XGBoost), 0.085 (MLP) and 0.086 (logistic regression). The gap therefore \emph{grows} slightly, the opposite of H2. The paired test is the appropriate one: comparing the two gaps with separate (unpaired) intervals, which overlap, would call H2 inconclusive.
+
+\begin{table}[t]
+\centering
+\caption{Hypothesis tests (paired patient-level bootstrap, 2{,}000 resamples).}
+\label{tab:hyp}
+\footnotesize
+\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}p{0.6cm}p{3.5cm}p{2.0cm}p{1.3cm}@{}}
+\toprule
+ & Quantity & Estimate [95\% CI] & Verdict\\
+\midrule
+H1 & Best deep $-$ best feature model, 12 leads & $+0.039$ [$+0.033$, $+0.046$] & Supported\\
+H2 & Change of that gap, 12 $\to$ 1 lead & $-0.011$ [$-0.020$, $-0.001$] & Reversed\\
+H3 & Loss of MI minus loss of CD, 12 $\to$ 1 lead & $+0.053$ [$+0.031$, $+0.077$] & Supported\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Per class.} Fig.~\ref{fig:class} shows the ResNet1D per-class AUROC. From 12 to 1 lead, hypertrophy falls by 0.106 (0.911 to 0.805), myocardial infarction by 0.095 (0.928 to 0.833), ST/T change by 0.058, NORM by 0.044 and conduction disturbance by 0.042. At the validation-tuned thresholds with 12 leads (ensemble), sensitivity is 0.935 for NORM, 0.758 for STTC, 0.734 for CD, 0.664 for MI and 0.645 for HYP, and precision for HYP is only 0.575, which shows hypertrophy is also the hardest class to call even with all leads. Balanced accuracy is 0.833 at 12 leads and 0.769 at 1 lead, MCC is 0.674 and 0.519, and per-label accuracy is 0.888 and 0.824 against the 0.741 all-negative baseline.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/fig_class.pdf}
+\caption{Test AUROC of ResNet1D for each diagnostic superclass against the number of leads; the legend gives the AUROC lost from 12 to 1 lead.}
+\label{fig:class}
+\end{figure}
+
+\textbf{Which single lead.} A one-seed comparison of four single leads (Table~\ref{tab:single}) shows lead~II is best overall (0.862), lead~V5 is statistically close (difference $-0.008$, CI $-0.017$ to $+0.001$), and lead~I (the lead a smartwatch records) and V1 are lower. Differences below about 0.01 are within seed noise, but I and V1 are clearly below II.
+
+\begin{table}[t]
+\centering
+\caption{Single-lead test AUROC (one seed per lead).}
+\label{tab:single}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Lead & Macro & vs.\ II & NORM & MI & STTC & HYP\\
+\midrule
+II & 0.862 & --- & 0.906 & 0.830 & 0.883 & 0.811\\
+V5 & 0.854 & $-0.008$ & 0.898 & 0.784 & 0.912 & 0.846\\
+I & 0.837 & $-0.024$ & 0.888 & 0.781 & 0.878 & 0.820\\
+V1 & 0.822 & $-0.039$ & 0.846 & 0.799 & 0.785 & 0.817\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Calibration.} The raw networks are overconfident, as is common for modern deep networks \cite{guo2017}: ECE is 0.070 at 12 leads and 0.123 at 1 lead. Temperature scaling does not help (mean ECE stays 0.103), but Platt scaling or isotonic regression per class, fitted on the validation fold, lowers ECE to between 0.003 and 0.009 at every lead set (mean 0.103 to 0.007, Fig.~\ref{fig:ece}). The Brier score at 12 leads falls from 0.094 to 0.080, and AUROC changes by at most 0.0002, so ranking is preserved.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig/fig_ece.pdf}
+\caption{Expected calibration error on the test fold before and after Platt/isotonic recalibration; every lead set falls below the 0.05 target.}
+\label{fig:ece}
+\end{figure}
+
+\textbf{Noise robustness.} We add Gaussian noise at 20, 10 and 5~dB signal-to-noise ratio and baseline wander at 0.5 and 1.0 standard deviations to the test signals (Fig.~\ref{fig:noise}). If the disturbance is added \emph{after} the pipeline's band-pass filter (worst case), at 5~dB the 12-lead CNN loses 0.016 AUROC, the 12-lead logistic regression 0.034, XGBoost 0.034 and the 1-lead CNN 0.055 (CI 0.047--0.064). If it is added \emph{before} the filter, as in deployment, the losses are 0.012 to 0.034. Baseline wander is removed almost entirely by the filter. Models trained on clean signals therefore stay usable under realistic noise, but a single lead is the least robust setting. Test records that PTB-XL flags as noisy (static noise, baseline drift) score only 0.004--0.006 lower than unflagged ones (burst-noise records score slightly higher), while electrode problems and pacemaker records are too rare (2 records each) to estimate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/fig_noise.pdf}
+\caption{AUROC lost at 5~dB signal-to-noise ratio for two networks and two feature models, with noise added after or before the band-pass filter.}
+\label{fig:noise}
+\end{figure}
+
+\textbf{Ensembles and label quality.} A validation-weighted ensemble improves test AUROC only at 3 leads (+0.0035, CI 0.0019--0.0050) and 2 leads (+0.0033); elsewhere it selects the best single model. An equal-weight CNN+ResNet blend adds $+0.0023$ to $+0.0035$ at all five lead sets (e.g.\ $+0.0024$ [0.0009, 0.0039] at 12 leads). These gains are real but small, and we treat them as exploratory. Removing the 51 test records labelled both NORM and a disease raises ResNet1D AUROC by about 0.005 at every lead set, and training on human-validated labels only changes the base model by $-0.0001$ and the MLP by $+0.0013$, so label noise does not explain the remaining error.
+
+\subsection{Discussion}
+\textbf{Are the hypotheses supported?} H1 is supported: the deep models beat the best feature model by 0.039 AUROC at 12 leads, in line with the PTB-XL benchmark \cite{strodthoff2021}, and our 12-lead AUROC of 0.930 is within 0.03 of the published value of about 0.93. H3 is supported: infarction and hypertrophy lose about twice as much as conduction disturbance. H2 is \emph{not} supported; it is reversed, although the effect is small ($-0.011$) and the interval only just excludes zero.
+
+\textbf{Why the results look this way.} Infarction and hypertrophy are defined by where in the heart the electrical forces point, and the limb leads (and lead~II alone) see mainly the frontal plane, whereas chest leads such as V2 see the horizontal plane. Conduction disturbances, such as bundle-branch block, widen the QRS complex, which is visible in any single lead, so CD survives lead removal. The deep networks learn waveform shape directly, whereas hand-crafted features summarise each lead with a few numbers; when only one lead remains, the features have little left to summarise, while the network can still use the full shape of that lead, which is a plausible reason the deep advantage does not shrink. We did not test this explanation directly. The three-lead advantage over the six limb leads comes from signal rank: III, aVR, aVL and aVF add nothing beyond I and II.
+
+\textbf{Strengths and weaknesses of the methods.} Deep models are more accurate, but they need a GPU, are less interpretable, and are overconfident without recalibration. Feature models are quick (about 10 seconds for all four on one lead set) and transparent, but they plateau about 0.04 AUROC below the networks. Logistic regression is the most sensitive to lead removal (0.086 lost).
+
+%=====================================================================
+\section{Limitations}
+\label{sec:limits}
+\begin{itemize}
+\item \textbf{Single centre, no external validation.} PTB-XL comes from one source recorded between 1989 and 1996; results may not transfer to other devices or populations.
+\item \textbf{Wearable signals are not simulated.} We use leads from a clinical 12-lead machine. A real single-lead patch has different electrode placement, motion noise and sampling, so single-lead scores are an optimistic proxy. Only four single leads were compared, with one seed each.
+\item \textbf{Label quality differs between splits.} Test-fold labels are 100\% human-validated, whereas only about 68\% of training labels are, so the test score may differ from what training labels suggest. Our sensitivity analysis suggests the effect is small.
+\item \textbf{Deviations from the Phase 2 plan.} We implemented our own R-peak detector and about 15 features per lead (plus 6 global ones) instead of using NeuroKit2 and wavelet features, so the feature models may be weaker than they could be, which would exaggerate the deep advantage. The feature models were tuned by cross-validation on the training folds instead of on fold 9, and the planned $N_{\text{train}}\approx17{,}400$ is 17{,}084 in practice. Deep-model hyperparameters were tuned at 12 leads only and reused for every lead set.
+\item \textbf{Exploratory analyses.} The CNN+ResNet blend, lead-dropout network and saliency maps are exploratory; saliency was not compared with clinician annotations. The H2 interval ends just below zero, so H2 is weak evidence of a small effect.
+\item \textbf{Calibration.} The summary Brier score is the raw one (0.094 at 12 leads); the recalibrated 0.080 is the figure to quote, and recalibration is fitted on the same validation fold used for tuning.
+\end{itemize}
+
+%=====================================================================
+\section{Conclusions and Future Work}
+\label{sec:conclusion}
+\textbf{Conclusions.} On PTB-XL, deep networks beat feature-based models at every lead count, and fewer leads cost less than expected: one lead reaches a test macro AUROC of 0.862, three leads 0.917 and twelve leads 0.930. The loss is uneven across diagnoses: hypertrophy and infarction lose about 0.10 AUROC from 12 to 1 lead, conduction disturbance about 0.04. The most important practical points are that (i) a single lead can support general screening but not rule-out of infarction or hypertrophy, (ii) three leads including a chest lead recover most of the 12-lead performance, and (iii) probabilities need recalibration before a clinician reads them. The released code, tests and weights let others rerun and extend these experiments.
+
+\textbf{Shortcomings and proposed enhancements.}
+\begin{enumerate}
+\item \emph{No external validation.} Evaluate on other public ECG collections, such as the PhysioNet/CinC 2021 training data \cite{reyna2021}.
+\item \emph{Wearable signals are only proxied.} Test on real single-lead recordings, or simulate wearable noise and electrode placement more faithfully.
+\item \emph{One model per lead set.} Train a single lead-dropout network that handles any lead subset, and test other lead choices such as a chest lead alone.
+\item \emph{Weaker feature pipeline than planned.} Add NeuroKit2 and wavelet features to check that the deep advantage persists against a stronger baseline.
+\item \emph{Unvalidated saliency.} Compare occlusion maps with cardiologist annotations.
+\item \emph{Hypertrophy is hard even with 12 leads} (sensitivity 0.645). Use imaging-confirmed labels or class-specific modelling.
+\end{enumerate}
+
+%=====================================================================
+\section{Data Availability}
+\label{sec:data}
+\begin{enumerate}
+\item The data (PTB-XL v1.0.3) is available at PhysioNet, \url{https://physionet.org/content/ptb-xl/1.0.3/}, DOI 10.13026/kfzx-aw45. Our code, trained weights, configuration, tests, inference script and data statement are at: \textbf{[GitHub repository link to be added before submission]}.
+\item PTB-XL is shared under the Creative Commons Attribution 4.0 International Public License, which allows reuse with attribution; our code is released with the repository's stated licence.
+\end{enumerate}
+
+\section{Acknowledgements}
+The author thanks Dr.\ Mohammad Wardat for guidance in CSI 5170/4170 and the PTB-XL authors for releasing the dataset openly.
+
+
+%=====================================================================
+\appendices
+\section{Reproducibility, Testing and Operating Points}
+\label{app:repro}
+\textbf{Operating points.} Table~\ref{tab:ops} gives, for the 12-lead ensemble with validation-tuned thresholds (0.56, 0.66, 0.76, 0.66 and 0.68 for NORM, MI, STTC, CD and HYP), the confusion counts on the 2{,}158 test records. Hypertrophy has the lowest precision (0.575) and the lowest sensitivity (0.645), which is why the class is flagged as the main weak point in Section~\ref{sec:limits}. Sensitivity for MI is 0.664 at the F1-optimal threshold; choosing a threshold that gives sensitivity of at least 0.85 raises it to 0.869 at a precision of 0.644, so the operating point should be set by the clinical cost of a missed infarction.
+
+\begin{table}[h]
+\centering
+\caption{Test-fold confusion counts and rates, 12 leads (ensemble, validation-tuned thresholds).}
+\label{tab:ops}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrccc}
+\toprule
+Class & TP & FP & FN & TN & Sens. & Spec. & Prec.\\
+\midrule
+NORM & 900 & 206 & 63 & 989 & 0.935 & 0.828 & 0.814\\
+MI & 365 & 86 & 185 & 1522 & 0.664 & 0.947 & 0.809\\
+STTC & 395 & 102 & 126 & 1535 & 0.758 & 0.938 & 0.795\\
+CD & 364 & 91 & 132 & 1571 & 0.734 & 0.945 & 0.800\\
+HYP & 169 & 125 & 93 & 1771 & 0.645 & 0.934 & 0.575\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Thresholded summary by lead set.} Table~\ref{tab:thr} lists the best single or ensemble model at each lead count. The ``trivial'' column is the gain in per-label accuracy over predicting every label negative (0.741). Exact-match (subset) accuracy is low even for strong models because all five labels must be right at once.
+
+\begin{table}[h]
+\centering
+\caption{Thresholded test metrics of the best model per lead set.}
+\label{tab:thr}
+\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lccccccc}
+\toprule
+Leads & AUROC & Bal.\ acc. & MCC & F1 & Acc. & Subset & Gain\\
+\midrule
+12 & 0.930 & 0.833 & 0.674 & 0.750 & 0.888 & 0.628 & 0.147\\
+6 & 0.898 & 0.800 & 0.594 & 0.691 & 0.857 & 0.544 & 0.116\\
+3 & 0.918 & 0.826 & 0.633 & 0.722 & 0.869 & 0.570 & 0.128\\
+2 & 0.901 & 0.803 & 0.601 & 0.698 & 0.860 & 0.544 & 0.119\\
+1 & 0.862 & 0.769 & 0.519 & 0.640 & 0.824 & 0.479 & 0.083\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Quality assurance.} The pipeline is covered by a test suite of 176{,}773 black-box and white-box cases with no failures, 98.2\% branch coverage and a 100\% mutation score. The tests check, among other things, that labels match an oracle, that no patient appears in more than one fold, that AUROC matches scikit-learn, that Platt recalibration and the greedy ensemble behave as specified, and that the limb-lead identities hold. A one-command rerun regenerates every table (20.9 minutes with saved checkpoints; longer when the networks are retrained).
+
+\textbf{Design targets.} Before the final run we fixed ten checkable targets, and all ten were met: 12-lead deep AUROC at least 0.90 (0.930); 12-lead feature AUROC at least 0.85 (0.891); all model-by-lead-set configurations evaluated with intervals; a one-command rerun with passing tests and a working inference script; three seeds per deep configuration; experiment tracking in MLflow (35 runs logged); 12-lead AUROC within 0.03 of the published benchmark of about 0.93; every deep configuration converged (validation AUROC gain below 0.003 over the last three epochs); recalibrated ECE at most 0.05 at every lead set (worst 0.009); and a tuned grid with a noise study.
+
+\textbf{Released artifacts.} The repository contains the library code, the experiment configuration, the CNN weights for all five lead sets and the 12-lead ResNet1D weights with their normalisation statistics, an inference script that prints a probability and decision for each class (for one test record: NORM 0.981, MI 0.033, STTC 0.017, CD 0.006, HYP 0.001), the tests, a continuous-integration workflow, a data statement and the result tables as CSV files.
+
+
+\section{Model Fit, Seed Variation and Selected Settings}
+\label{app:fit}
+\textbf{Overfitting check.} Table~\ref{tab:gap} compares training and validation macro AUROC at 12 leads. All gaps are at or below 0.035 and every trained model was classified as well fitted (none overfit or underfit) by an automatic check, whereas a deliberately bad XGBoost (depth 12, 500 trees, learning rate 0.4, no regularisation) reaches a training AUROC of 1.000 against 0.896 on validation, a gap of 0.104, and is flagged as overfit. A logistic regression with $C=10^{-5}$ scores 0.842 on both sets and is flagged as too simple. The check therefore separates good fits from bad ones.
+
+\begin{table}[h]
+\centering
+\caption{Training and validation macro AUROC at 12 leads.}
+\label{tab:gap}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccc}
+\toprule
+Model & Train & Validation & Gap\\
+\midrule
+Logistic regression & 0.896 & 0.882 & 0.014\\
+Random forest & 0.903 & 0.899 & 0.003\\
+XGBoost & 0.934 & 0.904 & 0.029\\
+MLP & 0.926 & 0.904 & 0.022\\
+1D CNN & 0.965 & 0.933 & 0.031\\
+ResNet1D & 0.960 & 0.935 & 0.026\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Seed variation and convergence.} Table~\ref{tab:seed} shows the test AUROC of single deep runs and the standard deviation over the three seeds. The largest standard deviation is 0.0031 (ResNet1D, 6 leads), and averaging the three seeds raises AUROC by 0.003 to 0.007 over a single run. All ten deep configurations converged: validation AUROC gained less than 0.003 over the last three epochs, and best epochs fall between 14 and 29 of the 40 allowed.
+
+\begin{table}[h]
+\centering
+\caption{Mean single-run test AUROC over three seeds, seed standard deviation (SD), and seed-averaged AUROC.}
+\label{tab:seed}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{1D CNN} & \multicolumn{3}{c}{ResNet1D}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Leads & Run & SD & Avg. & Run & SD & Avg.\\
+\midrule
+12 & 0.926 & 0.0010 & 0.930 & 0.924 & 0.0013 & 0.931\\
+6 & 0.895 & 0.0015 & 0.899 & 0.892 & 0.0031 & 0.898\\
+3 & 0.912 & 0.0002 & 0.917 & 0.908 & 0.0004 & 0.915\\
+2 & 0.896 & 0.0014 & 0.900 & 0.892 & 0.0008 & 0.898\\
+1 & 0.858 & 0.0006 & 0.862 & 0.857 & 0.0021 & 0.862\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Selected feature-model settings.} Logistic regression uses $C=0.05$ (cross-validated AUROC 0.885). The random forest uses 400 trees, minimum leaf size 3 and depth 18 (0.898). XGBoost uses 100 trees of depth 4, learning rate 0.1, minimum child weight 10 and $L_2$ penalty 50 (0.905). The MLP uses one hidden layer of 64 units and $\alpha=1$ (0.903). In every case the standard deviation across folds is at most 0.0031, so the ranking of the feature models (XGBoost and MLP above random forest above logistic regression) is stable.
+
+\textbf{Deep-model search.} The grid of 13 settings at 12 leads (6 for the CNN, 7 for the ResNet1D) gave validation AUROC between 0.925 and 0.930 for both families, so the choice of hyperparameters changes AUROC by less than 0.006, which is the same size as seed noise. This is why a single grid at 12 leads, reused for the other lead sets, is a defensible simplification (Section~\ref{sec:limits}).
+
+
+\section{Per-Class Results and Label-Quality Sensitivity}
+\label{app:class}
+\textbf{Per-class AUROC.} Table~\ref{tab:classfull} lists the values plotted in Fig.~\ref{fig:class}. Conduction disturbance is the most stable class (0.924 to 0.883) and hypertrophy the least (0.911 to 0.805). Lead set 3 (I, II, V2) recovers most of the loss for MI (0.922 against 0.928) but not for hypertrophy (0.861 against 0.911), which suggests that hypertrophy needs more than one chest lead.
+
+\begin{table}[h]
+\centering
+\caption{Test AUROC of ResNet1D by class and lead set.}
+\label{tab:classfull}
+\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Class & 12 & 6 & 3 & 2 & 1\\
+\midrule
+NORM & 0.950 & 0.929 & 0.942 & 0.929 & 0.906\\
+MI & 0.928 & 0.884 & 0.922 & 0.887 & 0.833\\
+STTC & 0.940 & 0.923 & 0.935 & 0.922 & 0.882\\
+CD & 0.924 & 0.894 & 0.914 & 0.895 & 0.883\\
+HYP & 0.911 & 0.858 & 0.861 & 0.856 & 0.805\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Contradictory labels.} Fifty-one test records are labelled NORM and also carry a disease label. Table~\ref{tab:clean} shows that removing them raises test AUROC by 0.004 to 0.005 for the base model and the ResNet1D at every lead set (mean +0.0046), so these records cost little. The ordering of models and the conclusions are unchanged. Training on human-validated labels only (11{,}591 records) or without the contradictory records changes the 12-lead base model by at most 0.0011 and the MLP by at most 0.0068, so label noise is not what limits these models.
+
+\begin{table}[h]
+\centering
+\caption{Test AUROC with all records and without the 51 NORM-plus-disease records.}
+\label{tab:clean}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\toprule
+Leads & Model & All & Clean & Gain\\
+\midrule
+12 & Logistic regression & 0.8713 & 0.8748 & 0.0035\\
+12 & ResNet1D & 0.9305 & 0.9352 & 0.0047\\
+6 & ResNet1D & 0.8975 & 0.9028 & 0.0053\\
+3 & ResNet1D & 0.9150 & 0.9192 & 0.0042\\
+2 & ResNet1D & 0.8979 & 0.9030 & 0.0051\\
+1 & ResNet1D & 0.8617 & 0.8669 & 0.0052\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Ethics, Threats to Validity and Reproduction}
+\label{app:ethics}
+\textbf{Ethical considerations.} PTB-XL is an open dataset whose personal information was pseudonymised by its authors and whose publication was approved by an institutional ethics committee \cite{ptbxl_physionet}; we handled no other patient data. The models in this report are research prototypes and are not medical devices. The main risk of the findings is false reassurance: even our 12-lead model has a sensitivity of only about 0.65 for hypertrophy and 0.66 for infarction, and single-lead models are weaker still, so a negative result must never be used to rule out these conditions. We did not evaluate performance by age, sex or recording site, so fairness across subgroups is unknown and should be checked before any deployment.
+
+\textbf{Threats to validity.}
+\begin{itemize}
+\item \emph{Internal.} Deep hyperparameters were tuned at 12 leads and reused; three seeds per configuration bound seed noise at 0.0031 AUROC, but more seeds would tighten the intervals. Recalibration and decision thresholds were fitted on the same validation fold that guided early stopping.
+\item \emph{Construct.} Superclass labels aggregate many SCP-ECG statements, so a ``MI'' label covers several kinds of infarction, and probabilistic statement likelihoods are reduced to binary targets.
+\item \emph{External.} One centre, one recording era, 100~Hz sampling and clinical (not wearable) electrodes limit transfer to consumer devices.
+\item \emph{Statistical conclusion.} Holm correction controls false positives across the family of comparisons; H2 is borderline and should be read as weak evidence. Bootstrap resampling is at the patient level within the test fold, so it captures sampling variation but not variation between datasets.
+\end{itemize}
+
+\textbf{How to reproduce.} (1) Download PTB-XL v1.0.3 from PhysioNet and place it where the configuration expects it. (2) Install the dependencies with \texttt{pip install -r requirements.txt}. (3) Run the notebook from the first cell to the last; it trains or loads every model, writes the result tables to \texttt{reports/} and logs the runs to MLflow. (4) Run \texttt{pytest tests/} to execute the test suite. (5) Run \texttt{python inference.py} to score a record with the released weights and print a probability and decision for each class. Random seeds, the selected hyperparameters and the library versions are stored in the run manifest, so a rerun on the same hardware class reproduces the reported numbers; small differences are expected across GPU generations because of mixed-precision arithmetic.
+
+%=====================================================================
+\begin{thebibliography}{99}
+\bibitem{wagner2020} Wagner, P, Strodthoff, N, Bousseljot, R-D, Kreiseler, D, Lunze, FI, Samek, W, and Schaeffter, T, (2020), PTB-XL, a large publicly available electrocardiography dataset, Sci. Data, 7, 1, article 154. doi:10.1038/s41597-020-0495-6.
+\bibitem{ptbxl_physionet} Wagner, P, Strodthoff, N, Bousseljot, R, Samek, W, and Schaeffter, T, (2022), PTB-XL, a large publicly available electrocardiography dataset (version 1.0.3), PhysioNet. doi:10.13026/kfzx-aw45.
+\bibitem{strodthoff2021} Strodthoff, N, Wagner, P, Schaeffter, T, and Samek, W, (2021), Deep learning for ECG analysis: benchmarks and insights from PTB-XL, IEEE J. Biomed. Health Inform., 25, 5, pp. 1519--1528.
+\bibitem{reyna2021} Reyna, MA, Sadr, N, Perez Alday, EA, Gu, A, Shah, AJ, Robichaux, C, et al., (2021), Will two do? Varying dimensions in electrocardiography: the PhysioNet/Computing in Cardiology Challenge 2021, Comput. Cardiol., 48, pp. 1--4.
+\bibitem{hannun2019} Hannun, AY, Rajpurkar, P, Haghpanahi, M, Tison, GH, Bourn, C, Turakhia, MP, and Ng, AY, (2019), Cardiologist-level arrhythmia detection and classification in ambulatory electrocardiograms using a deep neural network, Nat. Med., 25, 1, pp. 65--69. doi:10.1038/s41591-018-0268-3.
+\bibitem{ribeiro2020} Ribeiro, AH, Ribeiro, MH, Paix\~ao, GMM, Oliveira, DM, Gomes, PR, Canazart, JA, et al., (2020), Automatic diagnosis of the 12-lead ECG using a deep neural network, Nat. Commun., 11, 1, article 1760. doi:10.1038/s41467-020-15432-4.
+\bibitem{aw_lead1} Saghir, N, Aggarwal, A, Soneji, N, Valencia, V, Rodgers, G, and Kurian, T, (2020), A comparison of manual electrocardiographic interval and waveform analysis in lead 1 of 12-lead ECG and Apple Watch ECG: a validation study, Cardiovasc. Digit. Health J., 1, 1, pp. 30--36. doi:10.1016/j.cvdhj.2020.07.002.
+\bibitem{aw_accuracy} Pepplinkhuizen, S, Hoeksema, WF, van der Stuijt, W, van Steijn, NJ, Winter, MM, Wilde, AAM, Smeding, L, and Knops, RE, (2022), Accuracy and clinical relevance of the single-lead Apple Watch electrocardiogram to identify atrial fibrillation, Cardiovasc. Digit. Health J., 3, 6 (Suppl), pp. S17--S22. doi:10.1016/j.cvdhj.2022.10.004.
+\bibitem{breiman2001} Breiman, L, (2001), Random forests, Mach. Learn., 45, 1, pp. 5--32.
+\bibitem{chen2016} Chen, T, and Guestrin, C, (2016), XGBoost: a scalable tree boosting system, Proc. 22nd ACM SIGKDD Intl. Conf. Knowledge Discovery and Data Mining, San Francisco, pp. 785--794.
+\bibitem{he2016} He, K, Zhang, X, Ren, S, and Sun, J, (2016), Deep residual learning for image recognition, Proc. IEEE Conf. Computer Vision and Pattern Recognition, Las Vegas, pp. 770--778.
+\bibitem{loshchilov2019} Loshchilov, I, and Hutter, F, (2019), Decoupled weight decay regularization, Proc. Intl. Conf. Learning Representations, New Orleans.
+\bibitem{smith2019} Smith, LN, and Topin, N, (2019), Super-convergence: very fast training of neural networks using large learning rates, Proc. SPIE 11006, Artificial Intelligence and Machine Learning for Multi-Domain Operations Applications, article 1100612. doi:10.1117/12.2520589.
+\bibitem{holm1979} Holm, S, (1979), A simple sequentially rejective multiple test procedure, Scand. J. Stat., 6, 2, pp. 65--70.
+\bibitem{efron1993} Efron, B, and Tibshirani, RJ, (1993), An Introduction to the Bootstrap, Chapman \& Hall, New York.
+\bibitem{platt1999} Platt, J, (1999), Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods, In Advances in Large Margin Classifiers (AJ Smola, P Bartlett, B Sch\"olkopf, and D Schuurmans, Eds), MIT Press, Cambridge, pp. 61--74.
+\bibitem{guo2017} Guo, C, Pleiss, G, Sun, Y, and Weinberger, KQ, (2017), On calibration of modern neural networks, Proc. 34th Intl. Conf. Machine Learning, Sydney, PMLR 70, pp. 1321--1330.
+\bibitem{matthews1975} Matthews, BW, (1975), Comparison of the predicted and observed secondary structure of T4 phage lysozyme, Biochim. Biophys. Acta, 405, 2, pp. 442--451.
+\bibitem{paszke2019} Paszke, A, Gross, S, Massa, F, et al., (2019), PyTorch: an imperative style, high-performance deep learning library, Adv. Neural Inf. Process. Syst., 32, pp. 8024--8035.
+\bibitem{pedregosa2011} Pedregosa, F, Varoquaux, G, Gramfort, A, et al., (2011), Scikit-learn: machine learning in Python, J. Mach. Learn. Res., 12, pp. 2825--2830.
+\end{thebibliography}
+
+\end{document}

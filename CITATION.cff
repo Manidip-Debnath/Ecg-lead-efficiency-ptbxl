@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Lead-Efficient ECG Classification on PTB-XL: How Many Leads Does a Machine Learning Model Need?"
+authors:
+  - family-names: Debnath
+    given-names: Manidip
+repository-code: "https://github.com/Manidip-Debnath/ecg-lead-efficiency-ptbxl"
+license: MIT
+date-released: 2026-12-01
