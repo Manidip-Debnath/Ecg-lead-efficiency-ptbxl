@@ -1,0 +1,4 @@
+hypothesis,quantity,estimate,ci_low,ci_high,verdict
+H1,best deep minus best feature model at 12 leads,0.039,0.033,0.046,supported
+H2,change of the deep-vs-feature gap from 12 to 1 lead,-0.011,-0.020,-0.001,reversed (weak)
+H3,AUROC loss of MI minus loss of CD from 12 to 1 lead,0.053,0.031,0.077,supported

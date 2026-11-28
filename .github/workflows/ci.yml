@@ -1,17 +1,22 @@
 name: CI
 on: [push, pull_request]
 jobs:
-  tests:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
       - name: Install light dependencies
-        run: pip install numpy pandas scipy scikit-learn matplotlib
+        run: pip install numpy pandas scipy scikit-learn matplotlib ruff
+      - name: Lint
+        run: ruff check scripts notebooks/ecglib.py
       - name: Black-box tests (reduced size)
         working-directory: notebooks
         run: python -c "import ecg_tests as T; T.run_blackbox(scale=0.01, verbose=False); print('ok')"
+      - name: Figures rebuild from results CSV
+        run: python scripts/make_figures.py
       - name: Notebooks are valid JSON
         run: python -c "import json,glob; [json.load(open(f)) for f in glob.glob('notebooks/**/*.ipynb', recursive=True)]; print('ok')"

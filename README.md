@@ -16,6 +16,11 @@ Manidip Debnath ([manidipdeb@oakland.edu](mailto:manidipdeb@oakland.edu)) | CSI 
 
 ---
 
+## At a glance
+| 12 leads | 3 leads (I, II, V2) | 1 lead (II) | Best model | Test set |
+|:-:|:-:|:-:|:-:|:-:|
+| **0.930** | **0.917** | **0.862** | 1D CNN / ResNet1D | 2,158 ECGs, patient-wise |
+
 ## Quick navigation
 | | |
 |---|---|
@@ -23,6 +28,7 @@ Manidip Debnath ([manidipdeb@oakland.edu](mailto:manidipdeb@oakland.edu)) | CSI 
 | [Figures](#figures) | [Presentation](#presentation) |
 | [Reports](#reports) | [Reproduce](#reproduce) |
 | [Repository map](#repository-map) | [Limitations](#limitations) |
+| [Model card](docs/MODEL_CARD.md) | [FAQ](#faq) |
 
 ## Key results
 Test fold 10 (2,158 ECGs), macro AUROC. Deep models are the mean of 3 seeds; 95 % patient-bootstrap intervals are about +/-0.01.
@@ -121,13 +127,45 @@ pip install -r requirements.txt            # Python 3.11, CUDA GPU recommended
 |   |-- ecg_tests.py     black-box, white-box, integration, mutation tests
 |   `-- archive/         earlier notebook versions (v5 to v7d, synthetic checks)
 |-- docs/
+|   |-- MODEL_CARD.md    intended use, limits, ethics
 |   |-- reports/         Phase 3 IEEE report, analysis report, LaTeX source
 |   `-- slides/          presentation (.pptx and .pdf)
-|-- results/             figures and the full text log of the executed run
+|-- results/             result tables (CSV) and the full text log of the executed run
+|-- scripts/             make_figures.py rebuilds the figures from results/*.csv
+|-- Makefile, pyproject.toml, .pre-commit-config.yaml
 |-- data/                dataset instructions and a subset builder
 |-- assets/              images used in this README
 `-- .github/workflows/   continuous integration
 ```
+
+## Results as data
+Every number in the figures is stored as CSV in [`results/`](results/) and the figures are rebuilt without the dataset or a GPU:
+```bash
+make figures      # python scripts/make_figures.py -> assets/*.png
+make test         # reduced black-box test suite
+make help         # all commands
+```
+
+## FAQ
+<details><summary><b>Why does a model with 3 leads beat the 6 limb leads?</b></summary>
+III, aVR, aVL and aVF are linear combinations of I and II, so the six limb leads hold only two independent signals. V2 adds a chest-plane view.
+</details>
+<details><summary><b>Is a single lead enough?</b></summary>
+For general screening yes (AUROC 0.862). Not for ruling out infarction (0.833) or hypertrophy (0.805); see the <a href="docs/MODEL_CARD.md">model card</a>.
+</details>
+<details><summary><b>Why was H2 reversed?</b></summary>
+The deep-versus-feature gap grew by 0.011 instead of shrinking (CI -0.020 to -0.001). A plausible reason is that a network can still use the whole waveform shape of one lead; this was not tested directly.
+</details>
+<details><summary><b>Can I run it without the dataset?</b></summary>
+Yes: <code>make figures</code> and <code>make test</code> need no data. The full pipeline needs PTB-XL (see <a href="data/README.md">data/README.md</a>).
+</details>
+
+## Roadmap
+- [x] 12 / 6 / 3 / 2 / 1 lead comparison with bootstrap statistics
+- [x] Calibration, noise, per-class and single-lead analyses
+- [ ] External validation on other ECG collections
+- [ ] Real single-lead wearable data
+- [ ] One lead-dropout network for any lead subset
 
 ## Setup used
 Python 3.11.16, PyTorch 2.15, scikit-learn 1.9.1, XGBoost 3.2.0, wfdb 5.5.1, NumPy 2.4.6, pandas 3.1.1, SciPy 1.17.1, MLflow; test suite of 176,773 cases, 98.2 % branch coverage, 100 % mutation score.

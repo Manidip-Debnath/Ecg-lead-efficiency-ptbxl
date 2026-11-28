@@ -1,0 +1,5 @@
+model,noise_after_bandpass_worst_case,noise_before_bandpass_deployed
+CNN 12 leads,0.0163,0.0123
+CNN 1 lead,0.0550,0.0336
+LogReg 12 leads,0.0341,0.0141
+XGBoost 12 leads,0.0335,0.0173
