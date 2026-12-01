@@ -92,7 +92,7 @@ Every choice (scaling, feature selection, hyperparameters, thresholds, calibrati
 Open [`docs/explorer.html`](docs/explorer.html) in a browser (download the file, or clone the repo): pick 12, 6, 3, 2 or 1 lead and see the model comparison, the loss per diagnosis and the practical note. It needs no server and no dataset.
 
 ## Presentation
-Full deck (41 slides) and a 15-slide short version for a 10 to 12 minute slot. The full deck follows the course guidelines (title, goals, background, methodology, evaluation, limitations, future work, references, Q&A): [`docs/slides/Presentation_ECG_Lead_Efficiency.pptx`](docs/slides/Presentation_ECG_Lead_Efficiency.pptx) and [PDF](docs/slides/Presentation_ECG_Lead_Efficiency.pdf); short version: [PPTX](docs/slides/Presentation_ECG_Lead_Efficiency_SHORT.pptx), [PDF](docs/slides/Presentation_ECG_Lead_Efficiency_SHORT.pdf). Talk preparation: [Q&A notes](docs/QA_PREP.md).
+Full deck (41 slides), a **18-slide 15-minute version that still covers every guideline item** ([PPTX](docs/slides/Presentation_ECG_Lead_Efficiency_15min.pptx), [PDF](docs/slides/Presentation_ECG_Lead_Efficiency_15min.pdf)), and a 15-slide short version for 10 minutes. The full deck follows the course guidelines (title, goals, background, methodology, evaluation, limitations, future work, references, Q&A): [`docs/slides/Presentation_ECG_Lead_Efficiency.pptx`](docs/slides/Presentation_ECG_Lead_Efficiency.pptx) and [PDF](docs/slides/Presentation_ECG_Lead_Efficiency.pdf); short version: [PPTX](docs/slides/Presentation_ECG_Lead_Efficiency_SHORT.pptx), [PDF](docs/slides/Presentation_ECG_Lead_Efficiency_SHORT.pdf). Talk preparation: [Q&A notes](docs/QA_PREP.md).
 
 <table>
 <tr>
