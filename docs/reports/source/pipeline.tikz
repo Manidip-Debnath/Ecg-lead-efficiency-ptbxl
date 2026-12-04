@@ -1,0 +1,41 @@
+\begin{tikzpicture}[font=\scriptsize,
+ box/.style={draw=pgold,fill=pgold!10,rounded corners=2pt,align=center,text width=3.05cm,minimum height=1.0cm,inner sep=2pt},
+ dbox/.style={draw=pblue,fill=pblue!10,rounded corners=2pt,align=center,text width=3.05cm,minimum height=1.0cm,inner sep=2pt},
+ grp/.style={draw=gray!60,dashed,rounded corners=3pt,inner sep=4pt},
+ ttl/.style={font=\scriptsize\bfseries,text=black!70},
+ arr/.style={-{Stealth[length=2mm]},thick,gray!70}]
+% stage 1: data
+\node[box] (a1) at (0,4.4) {PTB-XL v1.0.3\\21{,}799 records, 12 leads,\\100 Hz, 10 s};
+\node[box] (a2) at (0,3.0) {Labels: SCP codes $\to$ 5 superclasses (NORM, MI, STTC, CD, HYP); 21{,}388 kept};
+\node[box] (a3) at (0,1.6) {Patient-wise folds: 1--8 train (17{,}084), 9 validation (2{,}146), 10 test (2{,}158)};
+\draw[arr] (a1)--(a2); \draw[arr] (a2)--(a3);
+\node[grp,fit=(a1)(a2)(a3)] (g1) {}; \node[ttl] at (0,5.55) {1 Data};
+% stage 2: preprocessing
+\node[box] (b1) at (3.75,4.4) {Quality audit: flat leads, extreme amplitude, label conflicts};
+\node[box] (b2) at (3.75,3.0) {Band-pass 0.5--40 Hz;\\z-score (train statistics only)};
+\node[box] (b3) at (3.75,1.6) {Lead sets: 12, 6, 3 (I, II, V2), 2 (I, II), 1 (II)};
+\draw[arr] (b1)--(b2); \draw[arr] (b2)--(b3);
+\node[grp,fit=(b1)(b2)(b3)] (g2) {}; \node[ttl] at (3.75,5.55) {2 Preprocessing};
+% stage 3: models
+\node[box] (c1) at (7.5,5.0) {Features: R peaks, about 15 per lead + 6 global (186)};
+\node[box] (c2) at (7.5,3.75) {Selection: relevance, redundancy (corr., VIF), best $k$};
+\node[box] (c3) at (7.5,2.5) {Logistic regression, random forest, XGBoost, MLP};
+\node[dbox] (c4) at (7.5,0.9) {Deep branch: raw $1000\times L$ signal $\to$ 1D CNN (190k), ResNet1D (1.03M); 3 seeds};
+\draw[arr] (c1)--(c2); \draw[arr] (c2)--(c3);
+\node[grp,fit=(c1)(c2)(c3)(c4)] (g3) {}; \node[ttl] at (7.5,5.85) {3 Models};
+% stage 4: tuning and calibration
+\node[box] (d1) at (11.25,4.4) {Tuning on training CV or validation fold; early stopping};
+\node[box] (d2) at (11.25,3.0) {Validation-weighted ensemble; Platt recalibration};
+\node[box] (d3) at (11.25,1.6) {Decision thresholds chosen on validation fold};
+\draw[arr] (d1)--(d2); \draw[arr] (d2)--(d3);
+\node[grp,fit=(d1)(d2)(d3)] (g4) {}; \node[ttl] at (11.25,5.55) {4 Tuning and calibration};
+% stage 5: evaluation
+\node[box] (e1) at (15,4.4) {Test fold, used once: AUROC, per-class, F1, MCC, ECE, noise};
+\node[box] (e2) at (15,3.0) {95\% patient bootstrap (2000), Holm: H1, H2, H3};
+\node[box] (e3) at (15,1.6) {Outputs: tables, figures, tests, release code};
+\draw[arr] (e1)--(e2); \draw[arr] (e2)--(e3);
+\node[grp,fit=(e1)(e2)(e3)] (g5) {}; \node[ttl] at (15,5.55) {5 Evaluation};
+% between stages
+\draw[arr] (g1.east)--(g2.west); \draw[arr] (g2.east)--(g3.west);
+\draw[arr] (g3.east)--(g4.west); \draw[arr] (g4.east)--(g5.west);
+\end{tikzpicture}

@@ -1,0 +1,12 @@
+signals from cache cache/ptbxl_100hz_21388.npy
+records 21,388 | train 17,084 val 2,146 test 2,158 | device cuda
+   greedy step 1: add V5 -> V5
+   greedy step 2: add aVF -> aVF+V5
+   greedy step 3: add V1 -> aVF+V1+V5
+
+[G] greedy forward selection with the CNN (one seed)
+ k     leads added  val_auroc  test_auroc  fixed_set_test_auroc
+ 1        V5    V5     0.8774      0.8612                0.8616
+ 2    aVF+V5   aVF     0.9045      0.8909                0.9000
+ 3 aVF+V1+V5    V1     0.9228      0.9169                0.9170
+[G] done in 450s

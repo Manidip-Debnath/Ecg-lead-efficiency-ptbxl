@@ -1,0 +1,94 @@
+{
+  "seed": 42,
+  "data_mode": "real",
+  "profile": {
+    "cnn_epochs": 40,
+    "res_epochs": 40,
+    "cnn_seeds": [
+      0,
+      1,
+      2
+    ],
+    "res_seeds": [
+      0,
+      1,
+      2
+    ],
+    "cnn_leads": [
+      12,
+      6,
+      3,
+      2,
+      1
+    ],
+    "res_leads": [
+      12,
+      6,
+      3,
+      2,
+      1
+    ],
+    "batch": 128,
+    "deep_widths": [
+      32,
+      64,
+      128,
+      128
+    ],
+    "n_boot": 2000,
+    "tune_iter": {
+      "rf": 10,
+      "xgb": 16,
+      "mlp": 8
+    },
+    "lc_fracs": [
+      0.15,
+      0.3,
+      0.5,
+      0.75,
+      1.0
+    ]
+  },
+  "lead_sets": {
+    "12": [
+      "I",
+      "II",
+      "III",
+      "aVR",
+      "aVL",
+      "aVF",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+    ],
+    "6": [
+      "I",
+      "II",
+      "III",
+      "aVR",
+      "aVL",
+      "aVF"
+    ],
+    "3": [
+      "I",
+      "II",
+      "V2"
+    ],
+    "2": [
+      "I",
+      "II"
+    ],
+    "1": [
+      "II"
+    ]
+  },
+  "split": "strat_fold: 1-8 train, 9 validation, 10 test",
+  "bandpass_hz": [
+    0.5,
+    40.0
+  ],
+  "sampling_rate_hz": 100
+}

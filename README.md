@@ -54,7 +54,7 @@ Test fold 10 (2,158 ECGs), macro AUROC. Deep models are the mean of 3 seeds; 95 
 <summary><b>More findings</b> (click to expand)</summary>
 
 - **Per class, 12 to 1 lead (AUROC lost):** hypertrophy 0.106, MI 0.095, STTC 0.058, NORM 0.044, CD 0.042.
-- **Single leads:** II 0.862, V5 0.854, I 0.837, V1 0.822.
+- **Single leads (3 seeds):** II 0.862, V5 0.863, I 0.838, V1 0.823.
 - **Thresholded metrics (12 leads):** macro F1 0.750, balanced accuracy 0.833, MCC 0.674; hypertrophy precision only 0.575.
 - **Calibration:** raw networks are overconfident (mean ECE 0.103); Platt / isotonic recalibration gives 0.007.
 - **Noise at 5 dB:** AUROC loss 0.012 to 0.034 as deployed; up to 0.055 for the 1-lead CNN in the worst case.
@@ -92,7 +92,7 @@ Every choice (scaling, feature selection, hyperparameters, thresholds, calibrati
 Open [`docs/explorer.html`](docs/explorer.html) in a browser (download the file, or clone the repo): pick 12, 6, 3, 2 or 1 lead and see the model comparison, the loss per diagnosis and the practical note. It needs no server and no dataset.
 
 ## Presentation
-Full deck (41 slides), a **18-slide 15-minute version that still covers every guideline item** ([PPTX](docs/slides/Presentation_ECG_Lead_Efficiency_15min.pptx), [PDF](docs/slides/Presentation_ECG_Lead_Efficiency_15min.pdf)), and a 15-slide short version for 10 minutes. The full deck follows the course guidelines (title, goals, background, methodology, evaluation, limitations, future work, references, Q&A): [`docs/slides/Presentation_ECG_Lead_Efficiency.pptx`](docs/slides/Presentation_ECG_Lead_Efficiency.pptx) and [PDF](docs/slides/Presentation_ECG_Lead_Efficiency.pdf); short version: [PPTX](docs/slides/Presentation_ECG_Lead_Efficiency_SHORT.pptx), [PDF](docs/slides/Presentation_ECG_Lead_Efficiency_SHORT.pdf). Talk preparation: [Q&A notes](docs/QA_PREP.md).
+Full deck (40 slides), a **18-slide 15-minute version that still covers every guideline item** ([PPTX](docs/slides/Presentation_ECG_Lead_Efficiency_15min.pptx), [PDF](docs/slides/Presentation_ECG_Lead_Efficiency_15min.pdf)), and a 15-slide short version for 10 minutes. The full deck follows the course guidelines (title, goals, background, methodology, evaluation, limitations, future work, references, Q&A): [`docs/slides/Presentation_ECG_Lead_Efficiency.pptx`](docs/slides/Presentation_ECG_Lead_Efficiency.pptx) and [PDF](docs/slides/Presentation_ECG_Lead_Efficiency.pdf); short version: [PPTX](docs/slides/Presentation_ECG_Lead_Efficiency_SHORT.pptx), [PDF](docs/slides/Presentation_ECG_Lead_Efficiency_SHORT.pdf). Talk preparation: [Q&A notes](docs/QA_PREP.md).
 
 <table>
 <tr>
@@ -106,7 +106,7 @@ Full deck (41 slides), a **18-slide 15-minute version that still covers every gu
 ## Reports
 | Document | File |
 |---|---|
-| Phase 3 final report (IEEE format, 9 pages) | [`docs/reports/Phase3_Report_IEEE_Manidip_Debnath.pdf`](docs/reports/Phase3_Report_IEEE_Manidip_Debnath.pdf) |
+| Phase 3 final report (IEEE format, 15 pages) | [`docs/reports/Phase3_Report_IEEE_Manidip_Debnath.pdf`](docs/reports/Phase3_Report_IEEE_Manidip_Debnath.pdf) |
 | Analysis report (data, approach, findings, pros and cons, future scope) | [`docs/reports/Analysis_Report_Manidip_Debnath.pdf`](docs/reports/Analysis_Report_Manidip_Debnath.pdf) |
 | LaTeX source of the Phase 3 report | [`docs/reports/source/`](docs/reports/source/) |
 
@@ -121,6 +121,11 @@ pip install -r requirements.txt            # Python 3.11, CUDA GPU recommended
 3. **Just look** at the finished run: [`notebooks/..._EXECUTED_with_output.ipynb`](notebooks/ECG_Lead_Efficiency_Notebook_v8_GPU_EXECUTED_with_output.ipynb) has output in all 68 code cells (NVIDIA RTX PRO 6000 Blackwell, CUDA 13.2); all text output is also in [`results/results_log_all_cells.txt`](results/results_log_all_cells.txt).
 4. **Tests:** `cd notebooks && python -c "import ecg_tests as T; T.run_blackbox(scale=0.05)"`.
 
+## Trained models and Phase 3 extras
+- [`release/`](release/): the trained weights (`models/`: CNNs for 12, 6, 3, 2 and 1 leads and the 12-lead ResNet1D), `inference.py`, tests, configs, result tables, model card and data statement. See [`release/README.md`](release/README.md).
+- Extra analyses on the saved weights ([`release/extras/phase3_extras.py`](release/extras/phase3_extras.py), [notebook with output](notebooks/Phase3_Extras_Notebook_EXECUTED_with_output.ipynb), about 15 minutes on one GPU): AUPRC, per-class loss, sex and age subgroups, calibration, conformal sets, 3-seed single leads, greedy lead search, lead-off and sampling-rate tests, int8 weights, CPU latency. Results are in [`results/phase3_extras/`](results/phase3_extras/).
+- Experiment tracking: [`release/mlflow.db`](release/mlflow.db) holds 50 MLflow runs; rebuild with `python release/extras/log_to_mlflow.py`.
+
 ## Repository map
 ```
 .
@@ -134,7 +139,8 @@ pip install -r requirements.txt            # Python 3.11, CUDA GPU recommended
 |   |-- MODEL_CARD.md    intended use, limits, ethics
 |   |-- reports/         Phase 3 IEEE report, analysis report, LaTeX source
 |   `-- slides/          presentation (.pptx and .pdf)
-|-- results/             result tables (CSV) and the full text log of the executed run
+|-- results/             result tables (CSV), the full text log of the executed run, phase3_extras/
+|-- release/             trained weights, inference script, tests, extras code, MLflow log
 |-- scripts/             make_figures.py rebuilds the figures from results/*.csv
 |-- Makefile, pyproject.toml, .pre-commit-config.yaml
 |-- data/                dataset instructions and a subset builder
@@ -170,7 +176,7 @@ Yes: <code>make figures</code> and <code>make test</code> need no data. The full
 - [ ] Best 3-lead subset search, lead-dropout network, external validation, wearable simulation (designs in [docs/ROADMAP.md](docs/ROADMAP.md), not yet run)
 
 ## Setup used
-Python 3.11.16, PyTorch 2.15, scikit-learn 1.9.1, XGBoost 3.2.0, wfdb 5.5.1, NumPy 2.4.6, pandas 3.1.1, SciPy 1.17.1, MLflow; test suite of 176,773 cases, 98.2 % branch coverage, 100 % mutation score.
+Python 3.11.16, PyTorch 2.15, scikit-learn 1.9.1, XGBoost 3.2.0, wfdb 5.17.0, NumPy 2.4.6, pandas 3.1.2, SciPy 1.17.1, MLflow; test suite of 176,773 cases, 98.2 % branch coverage, 100 % mutation score.
 
 ## Limitations
 Single centre, no external validation; clinical leads only stand in for wearable signals; training labels are about 68 % human-validated; own feature extractor instead of NeuroKit2; deep hyperparameters tuned at 12 leads only; H2 is weak evidence. See the reports for details and future work.
